@@ -1,0 +1,22 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = 'createrotary_common'
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes('FMLModType': 'LIBRARY')
+    }
+}
