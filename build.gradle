@@ -17,6 +17,7 @@ subprojects {
     repositories {
         maven { url = 'https://maven.createmod.net' }
         maven { url = 'https://maven.ithundxr.dev/snapshots' }
+        maven { url = 'https://api.modrinth.com/maven' }
     }
 
     tasks.withType(JavaCompile).configureEach {

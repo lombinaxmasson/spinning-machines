@@ -26,12 +26,18 @@ public class GasEngineBlockEntity extends RotaryGeneratorBlockEntity {
     public static final int FUEL_PER_BURN = 10;
 
     private final FluidTank tank = new FluidTank(FUEL_CAPACITY,
-            stack -> stack.getFluid().isSame(RotaryFluids.ETHANOL.get()));
+            stack -> stack.getFluid().isSame(RotaryFluids.ETHANOL.get())) {
+        @Override
+        protected void onContentsChanged() {
+            GasEngineBlockEntity.this.setChanged();
+        }
+    };
     private final IFluidHandler fluidHandler = FluidHandlers.inputOnly(this.tank);
 
     private boolean enabled = true;
     private boolean running;
     private int burnTimer;
+    private int syncCooldown = 20;
 
     public GasEngineBlockEntity(BlockPos pos, BlockState state) {
         super(RotaryMachines.GAS_ENGINE_BE.get(), pos, state);
@@ -58,6 +64,22 @@ public class GasEngineBlockEntity extends RotaryGeneratorBlockEntity {
             return 0.0F;
         }
         return super.calculateAddedStressCapacity();
+    }
+
+    public FluidTank tank() {
+        return this.tank;
+    }
+
+    public boolean isRunningNow() {
+        return this.running;
+    }
+
+    public boolean isEnabledNow() {
+        return this.enabled;
+    }
+
+    public float outputRpm() {
+        return Math.abs(this.generatedRpm());
     }
 
     public IFluidHandler getFluidHandler(Direction side) {
@@ -93,6 +115,10 @@ public class GasEngineBlockEntity extends RotaryGeneratorBlockEntity {
         if (wasRunning != this.running) {
             this.onGenerationChanged();
             this.setChanged();
+        }
+        if (--this.syncCooldown <= 0) {
+            this.syncCooldown = 20;
+            this.sendData();
         }
     }
 

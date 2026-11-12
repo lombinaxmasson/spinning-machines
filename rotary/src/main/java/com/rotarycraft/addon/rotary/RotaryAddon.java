@@ -11,6 +11,7 @@ import com.rotarycraft.addon.rotary.debug.DebugGeneratorPreset;
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.rotarycraft.addon.rotary.machine.RotaryProfiles;
+import com.rotarycraft.addon.rotary.material.RotaryMaterials;
 import com.rotarycraft.addon.rotary.recipe.RotaryRecipeTypes;
 import com.simibubi.create.api.stress.BlockStressValues;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -35,6 +36,7 @@ public final class RotaryAddon {
         RotaryRecipeTypes.register(modBus);
         RotaryAgriculture.register(modBus);
         RotaryMachines.register(modBus);
+        RotaryMaterials.register(modBus);
         DebugBlocks.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RotaryKineticsConfig.SPEC);
         modBus.addListener(this::commonSetup);
@@ -93,6 +95,9 @@ public final class RotaryAddon {
             event.accept(RotaryMachines.FERMENTER_ITEM.get());
             event.accept(RotaryMachines.CENTRIFUGE_ITEM.get());
             event.accept(RotaryMachines.GAS_ENGINE_ITEM.get());
+            event.accept(RotaryMaterials.HSLA_STEEL_INGOT.get());
+            event.accept(RotaryMaterials.BASE_PANEL.get());
+            event.accept(RotaryMaterials.STEEL_GEAR.get());
         }
     }
 }

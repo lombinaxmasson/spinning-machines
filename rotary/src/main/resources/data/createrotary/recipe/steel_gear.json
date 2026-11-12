@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:cogwheel"
+    },
+    {
+      "item": "createrotary:hsla_steel_ingot"
+    }
+  ],
+  "result": {
+    "id": "createrotary:steel_gear"
+  }
+}

@@ -67,6 +67,30 @@ public abstract class RotaryProcessingBlockEntity extends RotaryKineticBlockEnti
         return this.working;
     }
 
+    public float requiredRpm() {
+        return RotaryMath.requiredRpm(this.profile);
+    }
+
+    public boolean isWorkingNow() {
+        return this.working;
+    }
+
+    public boolean hasRecipeNow() {
+        return this.hasRecipe;
+    }
+
+    public float progressPercent() {
+        return this.duration <= 0.0F ? 0.0F : Math.min(1.0F, this.progress / this.duration);
+    }
+
+    public FluidTank tank() {
+        return this.tank;
+    }
+
+    public float currentSpeed() {
+        return this.getSpeed();
+    }
+
     public IItemHandler getItemHandler(Direction side) {
         if (side != null && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
             return null;

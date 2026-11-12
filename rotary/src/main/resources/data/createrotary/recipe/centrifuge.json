@@ -1,22 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IRI",
-    "CAC",
-    "IRI"
+    "SGS",
+    "S S",
+    "PgP"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "S": {
+      "item": "createrotary:hsla_steel_ingot"
     },
-    "R": {
-      "item": "create:brass_ingot"
+    "G": {
+      "item": "minecraft:glass_pane"
     },
-    "C": {
-      "item": "create:cogwheel"
+    "P": {
+      "item": "createrotary:base_panel"
     },
-    "A": {
-      "item": "create:brass_casing"
+    "g": {
+      "item": "createrotary:steel_gear"
     }
   },
   "result": {

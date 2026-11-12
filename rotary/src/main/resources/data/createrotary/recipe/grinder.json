@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "III",
-    "CAC",
-    "III"
+    "B B",
+    "SGS",
+    "PPP"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
     },
-    "C": {
-      "item": "create:cogwheel"
+    "S": {
+      "item": "create:iron_sheet"
     },
-    "A": {
-      "item": "create:andesite_casing"
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
     }
   },
   "result": {

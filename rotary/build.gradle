@@ -46,6 +46,11 @@ dependencies {
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+
+    compileOnly("maven.modrinth:emi:${emi_version}")
+    runtimeOnly("maven.modrinth:emi:${emi_version}")
+    compileOnly("maven.modrinth:jade:${jade_version}")
+    runtimeOnly("maven.modrinth:jade:${jade_version}")
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

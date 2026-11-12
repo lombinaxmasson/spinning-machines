@@ -1,22 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IGI",
-    "CAC",
-    "IGI"
+    "BPB",
+    "PIP",
+    "BPB"
   ],
   "key": {
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    },
     "I": {
-      "item": "minecraft:copper_ingot"
-    },
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "C": {
-      "item": "create:cogwheel"
-    },
-    "A": {
-      "item": "create:copper_casing"
+      "item": "create:propeller"
     }
   },
   "result": {
