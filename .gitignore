@@ -41,5 +41,5 @@ crash-reports/
 repo/
 *.hprof
 
-### Local planning cards ###
-/docs/card-plans/
+### Local task work ###
+/work/
