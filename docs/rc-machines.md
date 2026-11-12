@@ -4,6 +4,8 @@
 >
 > 数据来源：RotaryCraft 1.7.10 源码（`Registry/PowerReceivers.java`、`Registry/EngineType.java`、`TileEntities/`）。移植版（rotationcraft 1.21.1）对部分机器额外加了转速要求，两边数值有少量出入，实施时以可配置档位和实机平衡为准。
 >
+> 开发分期与批次顺序以 `docs/roadmap.md` 为准；下方“分期路线”表已由该文替代。
+>
 > 功率门槛格式：**最低扭矩 Nm / 最低转速 rad/s / 最低功率 W**。`—` 表示没有额外门槛。功率按 `扭矩 × 转速` 计算。
 
 接入建议图例：
