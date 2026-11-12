@@ -40,7 +40,6 @@ neoForge {
 dependencies {
     implementation project(':common')
     jarJar project(':common')
-    additionalRuntimeClasspath project(':common')
 
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")

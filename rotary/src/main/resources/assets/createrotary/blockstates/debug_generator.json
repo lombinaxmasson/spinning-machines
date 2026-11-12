@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/debug_generator_down" },
+    "facing=up": { "model": "createrotary:block/debug_generator_up" },
+    "facing=north": { "model": "createrotary:block/debug_generator" },
+    "facing=south": { "model": "createrotary:block/debug_generator", "y": 180 },
+    "facing=west": { "model": "createrotary:block/debug_generator", "y": 270 },
+    "facing=east": { "model": "createrotary:block/debug_generator", "y": 90 }
+  }
+}

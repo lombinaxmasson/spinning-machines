@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/debug_consumer_down" },
+    "facing=up": { "model": "createrotary:block/debug_consumer_up" },
+    "facing=north": { "model": "createrotary:block/debug_consumer" },
+    "facing=south": { "model": "createrotary:block/debug_consumer", "y": 180 },
+    "facing=west": { "model": "createrotary:block/debug_consumer", "y": 270 },
+    "facing=east": { "model": "createrotary:block/debug_consumer", "y": 90 }
+  }
+}

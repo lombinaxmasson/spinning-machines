@@ -15,8 +15,9 @@ neoForge {
     }
 }
 
-tasks.named('jar', Jar).configure {
-    manifest {
-        attributes('FMLModType': 'LIBRARY')
-    }
+dependencies {
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+    compileOnly("com.tterrag.registrate:Registrate:${registrate_version}")
 }

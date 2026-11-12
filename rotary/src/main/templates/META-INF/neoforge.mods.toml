@@ -28,3 +28,10 @@ description='''Create addon bringing RotaryCraft-style rotational machinery to C
     versionRange="${create_version_range}"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="createrotarycommon"
+    type="required"
+    versionRange="[0.1.0,)"
+    ordering="AFTER"
+    side="BOTH"
