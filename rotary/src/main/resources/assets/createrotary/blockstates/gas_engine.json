@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/gas_engine", "x": 180 },
+    "facing=up": { "model": "createrotary:block/gas_engine" },
+    "facing=north": { "model": "createrotary:block/gas_engine", "x": 90 },
+    "facing=south": { "model": "createrotary:block/gas_engine", "x": 90, "y": 180 },
+    "facing=west": { "model": "createrotary:block/gas_engine", "x": 90, "y": 270 },
+    "facing=east": { "model": "createrotary:block/gas_engine", "x": 90, "y": 90 }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "age=0": { "model": "createrotary:block/canola_stage0" },
+    "age=1": { "model": "createrotary:block/canola_stage1" },
+    "age=2": { "model": "createrotary:block/canola_stage2" },
+    "age=3": { "model": "createrotary:block/canola_stage3" },
+    "age=4": { "model": "createrotary:block/canola_stage4" },
+    "age=5": { "model": "createrotary:block/canola_stage5" },
+    "age=6": { "model": "createrotary:block/canola_stage6" },
+    "age=7": { "model": "createrotary:block/canola_stage7" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/centrifuge", "x": 180 },
+    "facing=up": { "model": "createrotary:block/centrifuge" },
+    "facing=north": { "model": "createrotary:block/centrifuge", "x": 90 },
+    "facing=south": { "model": "createrotary:block/centrifuge", "x": 90, "y": 180 },
+    "facing=west": { "model": "createrotary:block/centrifuge", "x": 90, "y": 270 },
+    "facing=east": { "model": "createrotary:block/centrifuge", "x": 90, "y": 90 }
+  }
+}

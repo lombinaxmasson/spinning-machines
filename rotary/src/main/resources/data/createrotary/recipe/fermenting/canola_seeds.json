@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:fermenting",
+  "ingredients": [
+    {
+      "item": "createrotary:canola_seeds"
+    }
+  ],
+  "results": [
+    {
+      "amount": 80,
+      "id": "createrotary:ethanol"
+    }
+  ],
+  "processing_time": 160
+}

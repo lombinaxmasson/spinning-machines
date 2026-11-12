@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:centrifuging",
+  "ingredients": [
+    {
+      "item": "minecraft:melon"
+    }
+  ],
+  "results": [
+    {
+      "count": 4,
+      "id": "minecraft:melon_seeds"
+    }
+  ],
+  "processing_time": 160
+}

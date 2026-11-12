@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "level=0": { "model": "createrotary:block/lubricant" },
+    "level=1": { "model": "createrotary:block/lubricant" },
+    "level=2": { "model": "createrotary:block/lubricant" },
+    "level=3": { "model": "createrotary:block/lubricant" },
+    "level=4": { "model": "createrotary:block/lubricant" },
+    "level=5": { "model": "createrotary:block/lubricant" },
+    "level=6": { "model": "createrotary:block/lubricant" },
+    "level=7": { "model": "createrotary:block/lubricant" },
+    "level=8": { "model": "createrotary:block/lubricant" },
+    "level=9": { "model": "createrotary:block/lubricant" },
+    "level=10": { "model": "createrotary:block/lubricant" },
+    "level=11": { "model": "createrotary:block/lubricant" },
+    "level=12": { "model": "createrotary:block/lubricant" },
+    "level=13": { "model": "createrotary:block/lubricant" },
+    "level=14": { "model": "createrotary:block/lubricant" },
+    "level=15": { "model": "createrotary:block/lubricant" }
+  }
+}

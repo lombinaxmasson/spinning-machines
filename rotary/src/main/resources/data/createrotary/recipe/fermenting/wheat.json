@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:fermenting",
+  "ingredients": [
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
+  "results": [
+    {
+      "amount": 120,
+      "id": "createrotary:ethanol"
+    }
+  ],
+  "processing_time": 160
+}

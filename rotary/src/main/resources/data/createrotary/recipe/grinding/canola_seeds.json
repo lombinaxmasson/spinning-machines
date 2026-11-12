@@ -1,0 +1,18 @@
+{
+  "type": "createrotary:grinding",
+  "ingredients": [
+    {
+      "item": "createrotary:canola_seeds"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:canola_husks"
+    },
+    {
+      "amount": 100,
+      "id": "createrotary:lubricant"
+    }
+  ],
+  "processing_time": 160
+}

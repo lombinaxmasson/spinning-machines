@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:centrifuging",
+  "ingredients": [
+    {
+      "item": "createrotary:canola_husks"
+    }
+  ],
+  "results": [
+    {
+      "amount": 90,
+      "id": "createrotary:lubricant"
+    }
+  ],
+  "processing_time": 160
+}

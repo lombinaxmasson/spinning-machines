@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "level=0": { "model": "createrotary:block/ethanol" },
+    "level=1": { "model": "createrotary:block/ethanol" },
+    "level=2": { "model": "createrotary:block/ethanol" },
+    "level=3": { "model": "createrotary:block/ethanol" },
+    "level=4": { "model": "createrotary:block/ethanol" },
+    "level=5": { "model": "createrotary:block/ethanol" },
+    "level=6": { "model": "createrotary:block/ethanol" },
+    "level=7": { "model": "createrotary:block/ethanol" },
+    "level=8": { "model": "createrotary:block/ethanol" },
+    "level=9": { "model": "createrotary:block/ethanol" },
+    "level=10": { "model": "createrotary:block/ethanol" },
+    "level=11": { "model": "createrotary:block/ethanol" },
+    "level=12": { "model": "createrotary:block/ethanol" },
+    "level=13": { "model": "createrotary:block/ethanol" },
+    "level=14": { "model": "createrotary:block/ethanol" },
+    "level=15": { "model": "createrotary:block/ethanol" }
+  }
+}

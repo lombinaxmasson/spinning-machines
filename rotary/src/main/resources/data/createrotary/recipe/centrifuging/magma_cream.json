@@ -1,0 +1,17 @@
+{
+  "type": "createrotary:centrifuging",
+  "ingredients": [
+    {
+      "item": "minecraft:magma_cream"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:slime_ball"
+    },
+    {
+      "id": "minecraft:blaze_powder"
+    }
+  ],
+  "processing_time": 160
+}

@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:grinding",
+  "ingredients": [
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "results": [
+    {
+      "count": 3,
+      "id": "minecraft:bone_meal"
+    }
+  ],
+  "processing_time": 160
+}
