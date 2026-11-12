@@ -40,3 +40,6 @@ crash-reports/
 **/src/generated/**/.cache/
 repo/
 *.hprof
+
+### Local planning cards ###
+/docs/card-plans/
