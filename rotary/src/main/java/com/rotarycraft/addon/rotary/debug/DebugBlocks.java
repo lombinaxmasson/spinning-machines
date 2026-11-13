@@ -37,6 +37,16 @@ public final class DebugBlocks {
                     .of(DebugConsumerBlockEntity::new, DEBUG_CONSUMER.get())
                     .build(null));
 
+    public static final DeferredHolder<Block, DebugFluidSourceBlock> DEBUG_FLUID_SOURCE = BLOCKS.register(
+            "debug_fluid_source", () -> new DebugFluidSourceBlock(
+                    BlockBehaviour.Properties.of().strength(2.0F).noOcclusion()));
+    public static final DeferredHolder<Item, BlockItem> DEBUG_FLUID_SOURCE_ITEM = ITEMS.register(
+            "debug_fluid_source", () -> new BlockItem(DEBUG_FLUID_SOURCE.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DebugFluidSourceBlockEntity>> DEBUG_FLUID_SOURCE_BE =
+            BLOCK_ENTITIES.register("debug_fluid_source", () -> BlockEntityType.Builder
+                    .of(DebugFluidSourceBlockEntity::new, DEBUG_FLUID_SOURCE.get())
+                    .build(null));
+
     private DebugBlocks() {
     }
 

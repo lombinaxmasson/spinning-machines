@@ -122,5 +122,7 @@
   "item.createrotary.jet_fuel_bucket": "喷气燃料桶",
   "fluid_type.createrotary.jet_fuel": "喷气燃料",
   "tag.fluid.c.jet_fuel": "喷气燃料",
-  "tag.item.c.buckets.jet_fuel": "喷气燃料桶"
+  "tag.item.c.buckets.jet_fuel": "喷气燃料桶",
+  "block.createrotary.debug_fluid_source": "调试流体源",
+  "createrotary.debug_fluid_source.selected": "流体：%s"
 }

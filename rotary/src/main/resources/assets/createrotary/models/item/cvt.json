@@ -1,5 +1,5 @@
 {
-  "parent": "createrotary:block/redrawn/cvt/cvt",
+  "parent": "createrotary:block/redrawn/cvt/cvt_full",
   "display": {
     "gui": {
       "rotation": [

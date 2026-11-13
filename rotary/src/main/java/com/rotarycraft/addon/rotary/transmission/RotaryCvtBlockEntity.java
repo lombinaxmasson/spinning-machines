@@ -48,7 +48,7 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
 
     @Override
     protected float ratioBOverA() {
-        return this.inverted ? 1.0F / this.ratio() : this.ratio();
+        return this.ratio();
     }
 
     public float ratio() {
@@ -62,7 +62,7 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
     @Override
     protected Component ratioLabel() {
         return Component.translatable("createrotary.transmission.cvt",
-                String.format(Locale.ROOT, "%.2fx", this.inverted ? 1.0F / this.ratio() : this.ratio()));
+                String.format(Locale.ROOT, "%.2fx", this.ratio()));
     }
 
     public InteractionResult configure(Player player, boolean invert) {

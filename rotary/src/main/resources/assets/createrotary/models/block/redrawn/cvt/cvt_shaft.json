@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/cvt/cvt_shaft.obj",
+  "textures": {
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "dark_metal_block": "create:block/dark_metal_block",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "particle": "create:block/axis"
+  }
+}

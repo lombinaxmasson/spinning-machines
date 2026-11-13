@@ -1,6 +1,6 @@
 package com.rotarycraft.addon.rotary.debug;
 
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.rotarycraft.addon.common.kinetics.RotaryDirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class DebugConsumerBlock extends DirectionalKineticBlock implements IBE<DebugConsumerBlockEntity> {
+public class DebugConsumerBlock extends RotaryDirectionalKineticBlock implements IBE<DebugConsumerBlockEntity> {
 
     public DebugConsumerBlock(Properties properties) {
         super(properties);
@@ -20,7 +20,7 @@ public class DebugConsumerBlock extends DirectionalKineticBlock implements IBE<D
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face == state.getValue(FACING);
+        return face.getAxis() == state.getValue(FACING).getAxis();
     }
 
     @Override

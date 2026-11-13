@@ -122,5 +122,7 @@
   "item.createrotary.jet_fuel_bucket": "Jet Fuel Bucket",
   "fluid_type.createrotary.jet_fuel": "Jet Fuel",
   "tag.fluid.c.jet_fuel": "Jet Fuel",
-  "tag.item.c.buckets.jet_fuel": "Jet Fuel Buckets"
+  "tag.item.c.buckets.jet_fuel": "Jet Fuel Buckets",
+  "block.createrotary.debug_fluid_source": "Debug Fluid Source",
+  "createrotary.debug_fluid_source.selected": "Fluid: %s"
 }

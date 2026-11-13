@@ -1,6 +1,6 @@
 package com.rotarycraft.addon.rotary.power;
 
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.rotarycraft.addon.common.kinetics.RotaryDirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,7 +8,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class RotaryFeGeneratorBlock extends DirectionalKineticBlock implements IBE<RotaryFeGeneratorBlockEntity> {
+public class RotaryFeGeneratorBlock extends RotaryDirectionalKineticBlock implements IBE<RotaryFeGeneratorBlockEntity> {
 
     public RotaryFeGeneratorBlock(Properties properties) {
         super(properties);

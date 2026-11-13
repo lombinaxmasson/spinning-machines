@@ -1,9 +1,3 @@
-newmtl axis
-map_Kd #axis
-
-newmtl axis_top
-map_Kd #axis_top
-
 newmtl dark_metal_block
 map_Kd #dark_metal_block
 

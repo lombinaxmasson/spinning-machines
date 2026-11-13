@@ -12,15 +12,30 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class RotaryGearboxBlock extends DirectionalKineticBlock implements IBE<RotaryGearboxBlockEntity> {
 
+    public static final IntegerProperty RATIO = IntegerProperty.create("ratio", 1, 4);
+
     public RotaryGearboxBlock(Properties properties) {
         super(properties);
+    }
+
+    public static int ratioFor(BlockState state) {
+        return 1 << state.getValue(RATIO);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(RATIO);
+        super.createBlockStateDefinition(builder);
     }
 
     @Override

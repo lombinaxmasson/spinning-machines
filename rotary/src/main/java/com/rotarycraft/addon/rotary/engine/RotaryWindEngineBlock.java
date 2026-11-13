@@ -1,6 +1,6 @@
 package com.rotarycraft.addon.rotary.engine;
 
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.rotarycraft.addon.common.kinetics.RotaryDirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class RotaryWindEngineBlock extends DirectionalKineticBlock implements IBE<RotaryWindEngineBlockEntity> {
+public class RotaryWindEngineBlock extends RotaryDirectionalKineticBlock implements IBE<RotaryWindEngineBlockEntity> {
 
     public RotaryWindEngineBlock(Properties properties) {
         super(properties);

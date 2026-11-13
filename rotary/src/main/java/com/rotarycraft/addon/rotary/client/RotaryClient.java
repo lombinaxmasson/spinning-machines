@@ -16,6 +16,15 @@ public final class RotaryClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(RotaryClient::clientSetup);
         modBus.addListener(RotaryClient::registerClientExtensions);
+        modBus.addListener(RotaryGearboxRenderer::registerAdditionalModels);
+        modBus.addListener(RotaryGearboxRenderer::modelBakingCompleted);
+        modBus.addListener(RotaryGearboxRenderer::registerRenderers);
+        modBus.addListener(RotaryCvtRenderer::registerAdditionalModels);
+        modBus.addListener(RotaryCvtRenderer::modelBakingCompleted);
+        modBus.addListener(RotaryCvtRenderer::registerRenderers);
+        modBus.addListener(RotaryWormRenderer::registerAdditionalModels);
+        modBus.addListener(RotaryWormRenderer::modelBakingCompleted);
+        modBus.addListener(RotaryWormRenderer::registerRenderers);
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {

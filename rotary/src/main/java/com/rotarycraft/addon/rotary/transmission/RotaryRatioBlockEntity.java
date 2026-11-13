@@ -26,13 +26,15 @@ public abstract class RotaryRatioBlockEntity extends SplitShaftBlockEntity {
 
     @Override
     public float getRotationSpeedModifier(Direction face) {
-        if (this.isSideB(face)) {
-            return this.ratioBOverA();
+        boolean sideA = this.isSideA(face);
+        boolean sideB = this.isSideB(face);
+        if (!sideA && !sideB) {
+            return 0.0F;
         }
-        if (this.isSideA(face)) {
-            return 1.0F;
+        if (this.hasSource() && this.isSideB(this.getSourceFacing())) {
+            return sideB ? 1.0F : 1.0F / this.ratioBOverA();
         }
-        return 0.0F;
+        return sideA ? 1.0F : this.ratioBOverA();
     }
 
     public float speedOnSideA() {
@@ -59,9 +61,11 @@ public abstract class RotaryRatioBlockEntity extends SplitShaftBlockEntity {
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         tooltip.add(this.ratioLabel().copy().withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal(String.format(Locale.ROOT,
-                        "A %.1f RPM -> B %.1f RPM",
-                        Math.abs(this.speedOnSideA()), Math.abs(this.speedOnSideB())))
+        boolean sourceOnB = this.hasSource() && this.isSideB(this.getSourceFacing());
+        float from = Math.abs(sourceOnB ? this.speedOnSideB() : this.speedOnSideA());
+        float to = Math.abs(sourceOnB ? this.speedOnSideA() : this.speedOnSideB());
+        tooltip.add(Component.literal(String.format(Locale.ROOT, "%s %.1f RPM -> %s %.1f RPM",
+                        sourceOnB ? "B" : "A", from, sourceOnB ? "A" : "B", to))
                 .withStyle(ChatFormatting.DARK_GRAY));
         return added;
     }

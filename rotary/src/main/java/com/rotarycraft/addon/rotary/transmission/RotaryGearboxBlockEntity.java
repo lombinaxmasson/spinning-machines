@@ -7,18 +7,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.ticks.TickPriority;
 
 public class RotaryGearboxBlockEntity extends RotaryRatioBlockEntity {
 
-    private static final int[] RATIOS = {2, 4, 8, 16};
-
-    private int ratioIndex;
     private boolean inverted;
 
     public RotaryGearboxBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -46,11 +43,11 @@ public class RotaryGearboxBlockEntity extends RotaryRatioBlockEntity {
 
     @Override
     protected float ratioBOverA() {
-        return this.inverted ? 1.0F / this.ratio() : this.ratio();
+        return this.ratio();
     }
 
     public int ratio() {
-        return RATIOS[this.ratioIndex];
+        return RotaryGearboxBlock.ratioFor(this.getBlockState());
     }
 
     public boolean inverted() {
@@ -60,21 +57,23 @@ public class RotaryGearboxBlockEntity extends RotaryRatioBlockEntity {
     @Override
     protected Component ratioLabel() {
         return Component.translatable("createrotary.transmission.gearbox",
-                this.inverted ? "1/" + this.ratio() : Integer.toString(this.ratio()));
+                Integer.toString(this.ratio()));
     }
 
     public InteractionResult configure(Player player, boolean invert) {
         if (this.level == null || this.level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
+        RotationPropagator.handleRemoved(this.level, this.worldPosition, this);
         if (invert) {
             this.inverted = !this.inverted;
+            this.setChanged();
+            this.sendData();
         } else {
-            this.ratioIndex = (this.ratioIndex + 1) % RATIOS.length;
+            BlockState state = this.getBlockState();
+            int next = state.getValue(RotaryGearboxBlock.RATIO) % 4 + 1;
+            this.level.setBlock(this.worldPosition, state.setValue(RotaryGearboxBlock.RATIO, next), Block.UPDATE_ALL);
         }
-        this.setChanged();
-        this.sendData();
-        RotationPropagator.handleRemoved(this.level, this.worldPosition, this);
         this.level.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), 1,
                 TickPriority.EXTREMELY_HIGH);
         player.displayClientMessage(this.ratioLabel().copy().withStyle(net.minecraft.ChatFormatting.GREEN), true);
@@ -84,14 +83,12 @@ public class RotaryGearboxBlockEntity extends RotaryRatioBlockEntity {
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putInt("RatioIndex", this.ratioIndex);
         tag.putBoolean("Inverted", this.inverted);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        this.ratioIndex = Mth.clamp(tag.getInt("RatioIndex"), 0, RATIOS.length - 1);
         this.inverted = tag.getBoolean("Inverted");
     }
 }

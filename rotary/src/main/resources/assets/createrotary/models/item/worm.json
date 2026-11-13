@@ -1,5 +1,5 @@
 {
-  "parent": "createrotary:block/redrawn/worm/worm",
+  "parent": "createrotary:block/redrawn/worm/worm_full",
   "display": {
     "gui": {
       "rotation": [

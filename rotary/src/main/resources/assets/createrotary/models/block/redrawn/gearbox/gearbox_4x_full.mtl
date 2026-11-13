@@ -1,0 +1,23 @@
+newmtl andesite_casing
+map_Kd #andesite_casing
+
+newmtl andesite_funnel_frame
+map_Kd #andesite_funnel_frame
+
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top
+
+newmtl cogwheel
+map_Kd #cogwheel
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top
+
+newmtl large_cogwheel
+map_Kd #large_cogwheel

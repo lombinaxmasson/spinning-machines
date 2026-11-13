@@ -1,26 +1,95 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox"
+    "facing=north,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x"
     },
-    "facing=east": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox",
+    "facing=north,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x"
+    },
+    "facing=north,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x"
+    },
+    "facing=north,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x"
+    },
+    "facing=east,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x",
       "y": 90
     },
-    "facing=south": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox",
+    "facing=east,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x",
+      "y": 90
+    },
+    "facing=east,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x",
+      "y": 90
+    },
+    "facing=east,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x",
+      "y": 90
+    },
+    "facing=south,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x",
       "y": 180
     },
-    "facing=west": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox",
+    "facing=south,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x",
+      "y": 180
+    },
+    "facing=south,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x",
+      "y": 180
+    },
+    "facing=south,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x",
+      "y": 180
+    },
+    "facing=west,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x",
       "y": 270
     },
-    "facing=up": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox",
+    "facing=west,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x",
+      "y": 270
+    },
+    "facing=west,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x",
+      "y": 270
+    },
+    "facing=west,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x",
+      "y": 270
+    },
+    "facing=up,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x",
       "x": 270
     },
-    "facing=down": {
-      "model": "createrotary:block/redrawn/gearbox/gearbox",
+    "facing=up,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x",
+      "x": 270
+    },
+    "facing=up,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x",
+      "x": 270
+    },
+    "facing=up,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x",
+      "x": 270
+    },
+    "facing=down,ratio=1": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_2x",
+      "x": 90
+    },
+    "facing=down,ratio=2": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_4x",
+      "x": 90
+    },
+    "facing=down,ratio=3": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_8x",
+      "x": 90
+    },
+    "facing=down,ratio=4": {
+      "model": "createrotary:block/redrawn/gearbox/gearbox_16x",
       "x": 90
     }
   }

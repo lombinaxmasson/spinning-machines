@@ -90,6 +90,8 @@ public final class RotaryAddon {
                 (be, side) -> be.getFluidHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.JET_ENGINE_BE.get(),
                 (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, DebugBlocks.DEBUG_FLUID_SOURCE_BE.get(),
+                (be, side) -> be);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RotaryPower.FE_MOTOR_BE.get(),
                 (be, side) -> be.energyStorage(side));
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RotaryPower.FE_GENERATOR_BE.get(),
@@ -100,6 +102,7 @@ public final class RotaryAddon {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(DebugBlocks.DEBUG_GENERATOR_ITEM.get());
             event.accept(DebugBlocks.DEBUG_CONSUMER_ITEM.get());
+            event.accept(DebugBlocks.DEBUG_FLUID_SOURCE_ITEM.get());
             event.accept(RotaryAgriculture.CANOLA_SEEDS.get());
             event.accept(RotaryAgriculture.CANOLA_HUSKS.get());
             event.accept(RotaryFluids.LUBRICANT_BUCKET.get());

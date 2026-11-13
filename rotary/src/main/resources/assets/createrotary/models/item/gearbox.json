@@ -1,5 +1,5 @@
 {
-  "parent": "createrotary:block/redrawn/gearbox/gearbox",
+  "parent": "createrotary:block/redrawn/gearbox/gearbox_2x_full",
   "display": {
     "gui": {
       "rotation": [

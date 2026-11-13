@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "create:block/fluid_tank",
+    "down": "create:block/fluid_tank_top",
+    "up": "create:block/fluid_tank_top",
+    "north": "create:block/fluid_tank",
+    "south": "create:block/fluid_tank",
+    "east": "create:block/fluid_tank",
+    "west": "create:block/fluid_tank"
+  }
+}

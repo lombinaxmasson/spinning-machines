@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "createrotary:block/debug_fluid_source"
+    }
+  }
+}

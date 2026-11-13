@@ -1,0 +1,8 @@
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top
+
+newmtl large_cogwheel
+map_Kd #large_cogwheel
