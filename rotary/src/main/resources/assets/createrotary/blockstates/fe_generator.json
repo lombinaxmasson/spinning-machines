@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=west": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator"
+    },
+    "facing=north": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/fe_generator/fe_generator",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CgC",
+    "SGS",
+    "PFP"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:bucket"
+    },
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "createrotary:hp_gas_engine"
+  }
+}

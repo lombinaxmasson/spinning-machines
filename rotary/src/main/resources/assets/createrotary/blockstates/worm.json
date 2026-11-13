@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "axis=x,facing=north": {
+      "model": "createrotary:block/redrawn/worm/worm",
+      "y": 180
+    },
+    "axis=x,facing=east": {
+      "model": "createrotary:block/redrawn/worm/worm",
+      "y": 270
+    },
+    "axis=x,facing=south": {
+      "model": "createrotary:block/redrawn/worm/worm",
+      "y": 0
+    },
+    "axis=x,facing=west": {
+      "model": "createrotary:block/redrawn/worm/worm",
+      "y": 90
+    },
+    "axis=y,facing=north": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=y,facing=east": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=y,facing=south": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=y,facing=west": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=z,facing=north": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=z,facing=east": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=z,facing=south": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    },
+    "axis=z,facing=west": {
+      "model": "createrotary:block/redrawn/worm/worm"
+    }
+  }
+}

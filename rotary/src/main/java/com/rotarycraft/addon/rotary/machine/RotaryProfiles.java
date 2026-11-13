@@ -8,6 +8,13 @@ public final class RotaryProfiles {
     public static final RotaryProfile FERMENTER = new RotaryProfile("Fermenter", 32.0D, 128.0D);
     public static final RotaryProfile CENTRIFUGE = new RotaryProfile("Centrifuge", 4.0D, 4096.0D);
     public static final RotaryProfile GAS_ENGINE = new RotaryProfile("Gas Engine", 128.0D, 512.0D);
+    public static final RotaryProfile HP_GAS_ENGINE = new RotaryProfile("High-Performance Gas Engine", 256.0D, 1024.0D);
+    public static final RotaryProfile WIND_ENGINE = new RotaryProfile("Wind Engine", 8.0D, 1024.0D);
+    public static final RotaryProfile MICRO_TURBINE = new RotaryProfile("Micro Turbine", 16.0D, 131072.0D);
+    public static final RotaryProfile JET_ENGINE = new RotaryProfile("Jet Engine", 1024.0D, 65536.0D);
+    public static final RotaryProfile FRACTIONATOR = new RotaryProfile("Fractionator", 1.0D, 8192.0D);
+    public static final RotaryProfile FE_MOTOR = new RotaryProfile("DC Electric Motor", 4.0D, 256.0D);
+    public static final RotaryProfile FE_GENERATOR = new RotaryProfile("DC Generator", 4.0D, 256.0D);
 
     private RotaryProfiles() {
     }

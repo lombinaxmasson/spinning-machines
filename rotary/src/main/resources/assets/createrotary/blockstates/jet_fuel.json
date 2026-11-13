@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=1": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=2": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=3": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=4": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=5": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=6": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=7": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=8": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=9": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=10": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=11": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=12": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=13": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=14": {
+      "model": "createrotary:block/jet_fuel"
+    },
+    "level=15": {
+      "model": "createrotary:block/jet_fuel"
+    }
+  }
+}

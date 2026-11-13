@@ -1,8 +1,14 @@
 package com.rotarycraft.addon.rotary.compat.jade;
 
+import com.rotarycraft.addon.common.machine.RotaryProcessingBlockEntity;
 import com.rotarycraft.addon.rotary.RotaryAddon;
+import com.rotarycraft.addon.rotary.engine.RotaryFuelEngineBlockEntity;
+import com.rotarycraft.addon.rotary.engine.RotaryWindEngineBlockEntity;
 import com.rotarycraft.addon.rotary.machine.GasEngineBlockEntity;
-import com.rotarycraft.addon.rotary.machine.RotaryProcessingBlockEntity;
+import com.rotarycraft.addon.rotary.power.RotaryFeGeneratorBlockEntity;
+import com.rotarycraft.addon.rotary.power.RotaryFeMotorBlockEntity;
+import com.rotarycraft.addon.rotary.transmission.RotaryRatioBlockEntity;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,18 +33,34 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         if (accessor.getBlockEntity() instanceof RotaryProcessingBlockEntity machine) {
+            tooltip.add(Component.translatable("createrotary.goggles.requirement",
+                            number(machine.requiredTorqueNm()), number(machine.requiredRpm()))
+                    .withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("createrotary.goggles.actual",
+                            number(machine.networkTorqueNm()),
+                            number(Math.abs(machine.getTheoreticalSpeed())))
+                    .withStyle(ChatFormatting.DARK_GRAY));
+
             if (!machine.hasRecipeNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.no_recipe")
                         .withStyle(ChatFormatting.DARK_GRAY));
-            } else if (Math.abs(machine.currentSpeed()) < machine.requiredRpm()) {
+            } else if (!machine.hasEnoughSpeedNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.too_slow")
                         .withStyle(ChatFormatting.RED));
+            } else if (!machine.hasTorqueHeadroomNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.low_torque")
+                        .withStyle(ChatFormatting.RED));
+            } else if (machine.isOutputBlockedNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.output_full")
+                        .withStyle(ChatFormatting.GOLD));
             } else {
                 int percent = Math.round(machine.progressPercent() * 100.0F);
                 tooltip.add(Component.translatable("createrotary.goggles.working", percent)
                         .withStyle(ChatFormatting.GREEN));
             }
-            addTank(tooltip, machine.tank());
+
+            addTank(tooltip, "createrotary.goggles.input_tank", machine.inputTank());
+            addTank(tooltip, "createrotary.goggles.output_tank", machine.outputTank());
         } else if (accessor.getBlockEntity() instanceof GasEngineBlockEntity engine) {
             tooltip.add(Component.translatable("createrotary.goggles.engine",
                             Component.translatable("createrotary.gas_engine."
@@ -49,16 +71,61 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
                     .withStyle(engine.isRunningNow() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
             tooltip.add(Component.translatable("createrotary.jade.output", Math.round(engine.outputRpm()))
                     .withStyle(ChatFormatting.GRAY));
-            addTank(tooltip, engine.tank());
+            addTank(tooltip, "createrotary.goggles.tank", engine.tank());
+        } else if (accessor.getBlockEntity() instanceof RotaryFuelEngineBlockEntity engine) {
+            tooltip.add(Component.translatable("createrotary.goggles.engine",
+                            Component.translatable("createrotary.engine."
+                                    + (engine.isEnabledNow() ? "enabled" : "disabled")),
+                            engine.isRunningNow()
+                                    ? Component.translatable("createrotary.goggles.running")
+                                    : Component.translatable("createrotary.goggles.stopped"))
+                    .withStyle(engine.isRunningNow() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("createrotary.jade.output", Math.round(engine.outputRpm()))
+                    .withStyle(ChatFormatting.GRAY));
+            addTank(tooltip, "createrotary.goggles.tank", engine.fuelTank());
+            if (engine.spec().needsCoolant()) {
+                addTank(tooltip, "createrotary.goggles.coolant", engine.coolantTank());
+            }
+        } else if (accessor.getBlockEntity() instanceof RotaryWindEngineBlockEntity engine) {
+            tooltip.add(Component.translatable("createrotary.goggles.engine",
+                            Component.translatable("createrotary.engine."
+                                    + (engine.isEnabledNow() ? "enabled" : "disabled")),
+                            engine.isRunningNow()
+                                    ? Component.translatable("createrotary.goggles.running")
+                                    : Component.translatable("createrotary.goggles.stopped"))
+                    .withStyle(engine.isRunningNow() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("createrotary.jade.output", Math.round(engine.outputRpm()))
+                    .withStyle(ChatFormatting.GRAY));
+        } else if (accessor.getBlockEntity() instanceof RotaryFeMotorBlockEntity motor) {
+            tooltip.add(Component.translatable("createrotary.goggles.fe_motor",
+                            motor.isRunningNow() ? Component.translatable("createrotary.goggles.running")
+                                    : Component.translatable("createrotary.goggles.stopped"),
+                            motor.energyStorage(null).getEnergyStored(),
+                            motor.energyStorage(null).getMaxEnergyStored())
+                    .withStyle(motor.isRunningNow() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+        } else if (accessor.getBlockEntity() instanceof RotaryFeGeneratorBlockEntity generator) {
+            tooltip.add(Component.translatable("createrotary.goggles.fe_generator",
+                            generator.canGenerate() ? Component.translatable("createrotary.goggles.running")
+                                    : Component.translatable("createrotary.goggles.stopped"),
+                            generator.energyStorage(null).getEnergyStored(),
+                            generator.energyStorage(null).getMaxEnergyStored())
+                    .withStyle(generator.canGenerate() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+        } else if (accessor.getBlockEntity() instanceof RotaryRatioBlockEntity ratio) {
+            tooltip.add(Component.literal(String.format(Locale.ROOT, "A %.1f RPM -> B %.1f RPM",
+                            Math.abs(ratio.speedOnSideA()), Math.abs(ratio.speedOnSideB())))
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 
-    private static void addTank(ITooltip tooltip, FluidTank tank) {
+    private static void addTank(ITooltip tooltip, String key, FluidTank tank) {
         FluidStack fluid = tank.getFluid();
         if (!fluid.isEmpty()) {
-            tooltip.add(Component.translatable("createrotary.goggles.tank",
-                            fluid.getHoverName(), fluid.getAmount(), tank.getCapacity())
+            tooltip.add(Component.translatable(key, fluid.getHoverName(), fluid.getAmount(), tank.getCapacity())
                     .withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    private static String number(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 }

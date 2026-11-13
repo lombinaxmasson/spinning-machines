@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=west": {
+      "model": "createrotary:block/redrawn/cvt/cvt"
+    },
+    "facing=north": {
+      "model": "createrotary:block/redrawn/cvt/cvt",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/cvt/cvt",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/cvt/cvt",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/cvt/cvt",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/cvt/cvt",
+      "x": 90
+    }
+  }
+}

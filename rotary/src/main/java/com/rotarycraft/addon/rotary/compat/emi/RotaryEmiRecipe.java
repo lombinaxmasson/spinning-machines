@@ -1,30 +1,42 @@
 package com.rotarycraft.addon.rotary.compat.emi;
 
+import com.rotarycraft.addon.common.kinetics.RotaryMath;
+import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 public class RotaryEmiRecipe extends BasicEmiRecipe {
 
-    private final StandardProcessingRecipe<RecipeInput> recipe;
+    private final RotaryProcessingRecipe recipe;
 
-    public RotaryEmiRecipe(EmiRecipeCategory category, ResourceLocation id,
-                           StandardProcessingRecipe<RecipeInput> recipe) {
-        super(category, id, 134, 64);
+    public RotaryEmiRecipe(EmiRecipeCategory category, ResourceLocation id, RotaryProcessingRecipe recipe) {
+        super(category, id, 160, 80);
         this.recipe = recipe;
 
         for (Ingredient ingredient : recipe.getIngredients()) {
             if (!ingredient.isEmpty()) {
                 this.inputs.add(EmiIngredient.of(ingredient));
+            }
+        }
+        for (SizedFluidIngredient ingredient : recipe.getFluidIngredients()) {
+            List<EmiStack> stacks = new ArrayList<>();
+            for (FluidStack fluid : ingredient.getFluids()) {
+                stacks.add(EmiStack.of(fluid.getFluid(), fluid.getAmount()));
+            }
+            if (!stacks.isEmpty()) {
+                this.inputs.add(EmiIngredient.of(stacks));
             }
         }
         for (ProcessingOutput output : recipe.getRollableResults()) {
@@ -43,20 +55,29 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
         int inputX = 8;
         for (int i = 0; i < this.inputs.size(); i++) {
-            widgets.addSlot(this.inputs.get(i), inputX + i * 18, 22);
+            widgets.addSlot(this.inputs.get(i), inputX + i * 18, 18);
         }
 
         int arrowX = inputX + this.inputs.size() * 18 + 4;
-        widgets.addFillingArrow(arrowX, 24, 40);
+        widgets.addFillingArrow(arrowX, 20, 40);
 
         int outputX = arrowX + 24;
         for (int i = 0; i < this.outputs.size(); i++) {
-            widgets.addSlot(this.outputs.get(i), outputX + (i % 3) * 18, 22 + (i / 3) * 18);
+            widgets.addSlot(this.outputs.get(i), outputX + (i % 3) * 18, 18 + (i / 3) * 18);
         }
 
         int duration = this.recipe.getProcessingDuration();
-        if (duration > 0) {
-            widgets.addText(Component.literal(duration + " t"), 8, 50, 0x7F7F7F, false);
-        }
+        double torque = this.recipe.requiredTorqueNm(0.0D);
+        double speed = this.recipe.requiredSpeedRadPerSec(0.0D);
+        widgets.addText(Component.translatable("createrotary.emi.torque",
+                        torque > 0.0D ? number(torque) : "-"), 8, 48, 0x7F7F7F, false);
+        widgets.addText(Component.translatable("createrotary.emi.speed",
+                        speed > 0.0D ? number(RotaryMath.mappedRpm(speed)) : "-"), 8, 58, 0x7F7F7F, false);
+        widgets.addText(Component.translatable("createrotary.emi.time",
+                        duration > 0 ? duration : 160, this.recipe.timeCurve().getSerializedName()), 8, 68, 0x7F7F7F, false);
+    }
+
+    private static String number(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 }

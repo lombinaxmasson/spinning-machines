@@ -1,5 +1,6 @@
 package com.rotarycraft.addon.rotary.machine;
 
+import com.rotarycraft.addon.common.machine.RotaryMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;

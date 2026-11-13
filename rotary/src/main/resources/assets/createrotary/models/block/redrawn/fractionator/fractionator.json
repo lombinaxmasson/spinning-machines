@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/fractionator/fractionator.obj",
+  "textures": {
+    "brass_block": "create:block/brass_block",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "particle": "create:block/brass_block"
+  }
+}

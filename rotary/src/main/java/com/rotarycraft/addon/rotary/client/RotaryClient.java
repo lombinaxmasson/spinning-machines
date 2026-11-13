@@ -25,6 +25,7 @@ public final class RotaryClient {
     private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerFluidType(tinted(0xFFB47A28), RotaryFluids.LUBRICANT_TYPE);
         event.registerFluidType(tinted(0xFFD8E8A8), RotaryFluids.ETHANOL_TYPE);
+        event.registerFluidType(tinted(0xFFD94A7A), RotaryFluids.JET_FUEL_TYPE);
     }
 
     private static IClientFluidTypeExtensions tinted(int tint) {

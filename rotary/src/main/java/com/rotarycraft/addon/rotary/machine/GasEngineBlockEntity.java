@@ -2,6 +2,7 @@ package com.rotarycraft.addon.rotary.machine;
 
 import com.rotarycraft.addon.common.kinetics.RotaryGeneratorBlockEntity;
 import com.rotarycraft.addon.common.kinetics.RotaryProfile;
+import com.rotarycraft.addon.common.machine.FluidHandlers;
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;

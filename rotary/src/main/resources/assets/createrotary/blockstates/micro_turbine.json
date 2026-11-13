@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine"
+    },
+    "facing=west": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/micro_turbine/micro_turbine",
+      "x": 90
+    }
+  }
+}

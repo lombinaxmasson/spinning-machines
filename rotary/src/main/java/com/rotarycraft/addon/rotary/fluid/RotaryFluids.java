@@ -50,6 +50,17 @@ public final class RotaryFluids {
     public static final DeferredHolder<Item, BucketItem> ETHANOL_BUCKET = FLUID_ITEMS.register("ethanol_bucket",
             () -> new BucketItem(ETHANOL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final DeferredHolder<FluidType, FluidType> JET_FUEL_TYPE = FLUID_TYPES.register("jet_fuel",
+            () -> new DescribedFluidType("fluid_type.createrotary.jet_fuel"));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> JET_FUEL = FLUIDS.register("jet_fuel",
+            () -> new BaseFlowingFluid.Source(jetFuelProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_JET_FUEL =
+            FLUIDS.register("flowing_jet_fuel", () -> new BaseFlowingFluid.Flowing(jetFuelProperties()));
+    public static final DeferredHolder<Block, LiquidBlock> JET_FUEL_BLOCK = FLUID_BLOCKS.register("jet_fuel",
+            () -> new LiquidBlock(JET_FUEL.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
+    public static final DeferredHolder<Item, BucketItem> JET_FUEL_BUCKET = FLUID_ITEMS.register("jet_fuel_bucket",
+            () -> new BucketItem(JET_FUEL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
     private RotaryFluids() {
     }
 
@@ -69,6 +80,15 @@ public final class RotaryFluids {
                 .slopeFindDistance(3)
                 .levelDecreasePerBlock(2)
                 .tickRate(10);
+    }
+
+    private static BaseFlowingFluid.Properties jetFuelProperties() {
+        return new BaseFlowingFluid.Properties(JET_FUEL_TYPE, JET_FUEL, FLOWING_JET_FUEL)
+                .block(JET_FUEL_BLOCK)
+                .bucket(JET_FUEL_BUCKET)
+                .slopeFindDistance(2)
+                .levelDecreasePerBlock(2)
+                .tickRate(8);
     }
 
     public static void register(IEventBus modBus) {

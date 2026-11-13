@@ -11,5 +11,8 @@
       "id": "createrotary:ethanol"
     }
   ],
-  "processing_time": 160
+  "processing_time": 160,
+  "rc_torque": 32,
+  "rc_speed": 128,
+  "rc_curve": "sqrt"
 }

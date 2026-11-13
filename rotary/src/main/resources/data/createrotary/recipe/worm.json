@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    " G ",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:worm"
+  }
+}

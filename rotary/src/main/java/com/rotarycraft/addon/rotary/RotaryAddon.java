@@ -3,16 +3,19 @@ package com.rotarycraft.addon.rotary;
 import com.rotarycraft.addon.common.AddonConstants;
 import com.rotarycraft.addon.common.kinetics.RotaryKineticsConfig;
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
+import com.rotarycraft.addon.common.machine.MachineDefinition;
 import com.rotarycraft.addon.rotary.agriculture.RotaryAgriculture;
 import com.rotarycraft.addon.rotary.client.RotaryClient;
 import com.rotarycraft.addon.rotary.debug.DebugBlocks;
 import com.rotarycraft.addon.rotary.debug.DebugConsumerPreset;
 import com.rotarycraft.addon.rotary.debug.DebugGeneratorPreset;
+import com.rotarycraft.addon.rotary.engine.RotaryEngines;
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.rotarycraft.addon.rotary.machine.RotaryProfiles;
 import com.rotarycraft.addon.rotary.material.RotaryMaterials;
-import com.rotarycraft.addon.rotary.recipe.RotaryRecipeTypes;
+import com.rotarycraft.addon.rotary.power.RotaryPower;
+import com.rotarycraft.addon.rotary.transmission.RotaryTransmissions;
 import com.simibubi.create.api.stress.BlockStressValues;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.api.distmarker.Dist;
@@ -33,9 +36,11 @@ public final class RotaryAddon {
 
     public RotaryAddon(IEventBus modBus, ModContainer container) {
         RotaryFluids.register(modBus);
-        RotaryRecipeTypes.register(modBus);
         RotaryAgriculture.register(modBus);
         RotaryMachines.register(modBus);
+        RotaryTransmissions.register(modBus);
+        RotaryEngines.register(modBus);
+        RotaryPower.register(modBus);
         RotaryMaterials.register(modBus);
         DebugBlocks.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RotaryKineticsConfig.SPEC);
@@ -54,33 +59,41 @@ public final class RotaryAddon {
             BlockStressValues.CAPACITIES.register(DebugBlocks.DEBUG_GENERATOR.get(),
                     () -> RotaryMath.stressBase(DebugGeneratorPreset.DC.profile()));
 
-            BlockStressValues.IMPACTS.register(RotaryMachines.GRINDER.get(),
-                    () -> RotaryMath.stressBase(RotaryProfiles.GRINDER));
-            BlockStressValues.IMPACTS.register(RotaryMachines.FERMENTER.get(),
-                    () -> RotaryMath.stressBase(RotaryProfiles.FERMENTER));
-            BlockStressValues.IMPACTS.register(RotaryMachines.CENTRIFUGE.get(),
-                    () -> RotaryMath.stressBase(RotaryProfiles.CENTRIFUGE));
+            RotaryMachines.REGISTRY.registerStressImpacts();
             BlockStressValues.CAPACITIES.register(RotaryMachines.GAS_ENGINE.get(),
                     () -> RotaryMath.stressBase(RotaryProfiles.GAS_ENGINE));
+            BlockStressValues.IMPACTS.register(RotaryTransmissions.GEARBOX.get(), () -> 1.0F);
+            BlockStressValues.IMPACTS.register(RotaryTransmissions.CVT.get(), () -> 1.0F);
+            BlockStressValues.IMPACTS.register(RotaryTransmissions.WORM.get(), () -> 2.0F);
+            BlockStressValues.CAPACITIES.register(RotaryEngines.HP_GAS_ENGINE.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.HP_GAS_ENGINE));
+            BlockStressValues.CAPACITIES.register(RotaryEngines.WIND_ENGINE.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.WIND_ENGINE));
+            BlockStressValues.CAPACITIES.register(RotaryEngines.MICRO_TURBINE.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.MICRO_TURBINE));
+            BlockStressValues.CAPACITIES.register(RotaryEngines.JET_ENGINE.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.JET_ENGINE));
+            BlockStressValues.IMPACTS.register(RotaryPower.FE_GENERATOR.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.FE_GENERATOR));
+            BlockStressValues.CAPACITIES.register(RotaryPower.FE_MOTOR.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.FE_MOTOR));
         });
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.GRINDER_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.FERMENTER_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.CENTRIFUGE_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.GRINDER_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.FERMENTER_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.CENTRIFUGE_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
+        RotaryMachines.REGISTRY.registerCapabilities(event);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.GAS_ENGINE_BE.get(),
                 (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.HP_GAS_ENGINE_BE.get(),
+                (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.MICRO_TURBINE_BE.get(),
+                (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.JET_ENGINE_BE.get(),
+                (be, side) -> be.getFluidHandler(side));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RotaryPower.FE_MOTOR_BE.get(),
+                (be, side) -> be.energyStorage(side));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RotaryPower.FE_GENERATOR_BE.get(),
+                (be, side) -> be.energyStorage(side));
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -91,10 +104,20 @@ public final class RotaryAddon {
             event.accept(RotaryAgriculture.CANOLA_HUSKS.get());
             event.accept(RotaryFluids.LUBRICANT_BUCKET.get());
             event.accept(RotaryFluids.ETHANOL_BUCKET.get());
-            event.accept(RotaryMachines.GRINDER_ITEM.get());
-            event.accept(RotaryMachines.FERMENTER_ITEM.get());
-            event.accept(RotaryMachines.CENTRIFUGE_ITEM.get());
+            event.accept(RotaryFluids.JET_FUEL_BUCKET.get());
+            for (MachineDefinition machine : RotaryMachines.REGISTRY.machines()) {
+                event.accept(machine.item().get());
+            }
             event.accept(RotaryMachines.GAS_ENGINE_ITEM.get());
+            event.accept(RotaryTransmissions.GEARBOX_ITEM.get());
+            event.accept(RotaryTransmissions.CVT_ITEM.get());
+            event.accept(RotaryTransmissions.WORM_ITEM.get());
+            event.accept(RotaryEngines.HP_GAS_ENGINE_ITEM.get());
+            event.accept(RotaryEngines.WIND_ENGINE_ITEM.get());
+            event.accept(RotaryEngines.MICRO_TURBINE_ITEM.get());
+            event.accept(RotaryEngines.JET_ENGINE_ITEM.get());
+            event.accept(RotaryPower.FE_MOTOR_ITEM.get());
+            event.accept(RotaryPower.FE_GENERATOR_ITEM.get());
             event.accept(RotaryMaterials.HSLA_STEEL_INGOT.get());
             event.accept(RotaryMaterials.BASE_PANEL.get());
             event.accept(RotaryMaterials.STEEL_GEAR.get());

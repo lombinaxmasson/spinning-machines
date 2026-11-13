@@ -3,6 +3,16 @@
     "createrotary:grinder",
     "createrotary:fermenter",
     "createrotary:centrifuge",
-    "createrotary:gas_engine"
+    "createrotary:gas_engine",
+    "createrotary:gearbox",
+    "createrotary:cvt",
+    "createrotary:worm",
+    "createrotary:hp_gas_engine",
+    "createrotary:wind_engine",
+    "createrotary:micro_turbine",
+    "createrotary:jet_engine",
+    "createrotary:fe_motor",
+    "createrotary:fe_generator",
+    "createrotary:fractionator"
   ]
 }

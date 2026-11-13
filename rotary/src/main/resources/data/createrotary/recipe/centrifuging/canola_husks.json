@@ -11,5 +11,8 @@
       "id": "createrotary:lubricant"
     }
   ],
-  "processing_time": 160
+  "processing_time": 160,
+  "rc_torque": 4,
+  "rc_speed": 4096,
+  "rc_curve": "linear"
 }

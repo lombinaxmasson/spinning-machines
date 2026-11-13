@@ -1,0 +1,23 @@
+{
+  "type": "createrotary:fractionating",
+  "ingredients": [
+    {
+      "item": "minecraft:coal"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "createrotary:ethanol",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:jet_fuel",
+      "amount": 500
+    }
+  ],
+  "processing_time": 200,
+  "rc_torque": 8,
+  "rc_speed": 8192,
+  "rc_curve": "linear"
+}

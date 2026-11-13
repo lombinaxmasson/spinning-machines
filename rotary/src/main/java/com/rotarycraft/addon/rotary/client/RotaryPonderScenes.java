@@ -1,14 +1,17 @@
 package com.rotarycraft.addon.rotary.client;
 
-import com.rotarycraft.addon.rotary.agriculture.RotaryAgriculture;
+import com.rotarycraft.addon.common.kinetics.RotaryMath;
+import com.rotarycraft.addon.common.machine.MachineDefinition;
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import java.util.Locale;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
+import net.minecraft.resources.ResourceLocation;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
@@ -22,9 +25,9 @@ public final class RotaryPonderScenes {
     private RotaryPonderScenes() {
     }
 
-    public static void grinder(SceneBuilder builder, SceneBuildingUtil util) {
+    public static void processing(SceneBuilder builder, SceneBuildingUtil util, MachineDefinition machine) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("grinder", "Grinding Canola Seeds");
+        scene.title(machine.id().getPath(), machine.spec().profile().name());
         scene.configureBasePlate(0, 0, 5);
 
         Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
@@ -32,41 +35,88 @@ public final class RotaryPonderScenes {
         scene.world().showSection(floor, Direction.DOWN);
         scene.idle(5);
 
-        BlockPos grinderPos = util.grid().at(2, 1, 2);
-        BlockPos shaftPos = grinderPos.above();
-        BlockState grinder = RotaryMachines.GRINDER.get().defaultBlockState()
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        BlockPos shaftPos = machinePos.above();
+        BlockState state = machine.block().get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.UP);
-        scene.world().setBlock(grinderPos, grinder, false);
+        scene.world().setBlock(machinePos, state, false);
         scene.world().setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
                 .setValue(ShaftBlock.AXIS, Direction.Axis.Y), false);
 
         scene.world().showSection(util.select().position(shaftPos), Direction.DOWN);
         scene.idle(5);
-        scene.world().showSection(util.select().position(grinderPos), Direction.DOWN);
+        scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
         scene.idle(10);
-        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), 32);
+        float rpm = Math.max(8.0F, RotaryMath.requiredRpm(machine.spec().profile()));
+        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), rpm);
         scene.effects().rotationDirectionIndicator(shaftPos);
         scene.idle(30);
 
         scene.overlay().showText(70)
                 .attachKeyFrame()
                 .text("Rotary machines consume Create stress only while they are working")
-                .pointAt(util.vector().blockSurface(grinderPos, Direction.NORTH))
+                .pointAt(util.vector().blockSurface(machinePos, Direction.NORTH))
                 .placeNearTarget();
         scene.idle(80);
 
-        scene.overlay().showControls(util.vector().topOf(grinderPos), Pointing.DOWN, 30)
-                .withItem(new ItemStack(RotaryAgriculture.CANOLA_SEEDS.get()));
         scene.overlay().showText(70)
                 .attachKeyFrame()
-                .text("Canola Seeds are ground into Lubricant, with Canola Husks as a byproduct")
-                .pointAt(util.vector().blockSurface(grinderPos, Direction.WEST))
+                .text(String.format(Locale.ROOT, "Requires %.0f Nm at %.0f RPM",
+                        machine.spec().profile().torqueNm(), RotaryMath.requiredRpm(machine.spec().profile())))
+                .pointAt(util.vector().blockSurface(machinePos, Direction.WEST))
                 .placeNearTarget();
         scene.idle(80);
 
         scene.overlay().showText(60)
-                .text("Lubricant can be pumped out of any side except the shaft")
-                .pointAt(util.vector().blockSurface(grinderPos, Direction.EAST))
+                .text("Inputs and outputs use any side except the shaft")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
+                .placeNearTarget();
+        scene.idle(70);
+        scene.markAsFinished();
+    }
+
+    public static void simple(SceneBuilder builder, SceneBuildingUtil util, ResourceLocation id, String title,
+                              BlockState state, float rpm) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title(id.getPath(), title);
+        scene.configureBasePlate(0, 0, 5);
+
+        Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
+        scene.world().setBlocks(floor, Blocks.SMOOTH_STONE.defaultBlockState(), false);
+        scene.world().showSection(floor, Direction.DOWN);
+        scene.idle(5);
+
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        BlockPos shaftPos = machinePos.above();
+        scene.world().setBlock(machinePos, state, false);
+        scene.world().setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
+                .setValue(ShaftBlock.AXIS, Direction.Axis.Y), false);
+
+        scene.world().showSection(util.select().position(shaftPos), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+        scene.idle(10);
+        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), rpm);
+        scene.effects().rotationDirectionIndicator(shaftPos);
+        scene.idle(30);
+
+        scene.overlay().showText(70)
+                .attachKeyFrame()
+                .text("Right-click to configure; goggles show the current ratio and speeds")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.NORTH))
+                .placeNearTarget();
+        scene.idle(80);
+
+        scene.overlay().showText(70)
+                .attachKeyFrame()
+                .text("RotaryCraft transmissions trade speed for torque while preserving power")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.WEST))
+                .placeNearTarget();
+        scene.idle(80);
+
+        scene.overlay().showText(60)
+                .text("Use the goggles to check the requirements and actual network values")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
                 .placeNearTarget();
         scene.idle(70);
         scene.markAsFinished();

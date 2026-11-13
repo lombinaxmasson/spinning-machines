@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=west": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine"
+    },
+    "facing=north": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/hp_gas_engine/hp_gas_engine",
+      "x": 90
+    }
+  }
+}

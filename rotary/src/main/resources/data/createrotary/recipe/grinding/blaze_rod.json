@@ -11,5 +11,8 @@
       "id": "minecraft:blaze_powder"
     }
   ],
-  "processing_time": 160
+  "processing_time": 160,
+  "rc_torque": 128,
+  "rc_speed": 32,
+  "rc_curve": "log"
 }

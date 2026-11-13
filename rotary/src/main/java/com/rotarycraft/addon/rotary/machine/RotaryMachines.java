@@ -1,6 +1,10 @@
 package com.rotarycraft.addon.rotary.machine;
 
+import com.rotarycraft.addon.common.machine.MachineDefinition;
+import com.rotarycraft.addon.common.machine.MachineRegistry;
+import com.rotarycraft.addon.common.recipe.RotaryRecipeType;
 import com.rotarycraft.addon.rotary.RotaryAddon;
+import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -13,43 +17,50 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class RotaryMachines {
 
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, RotaryAddon.MOD_ID);
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, RotaryAddon.MOD_ID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+    public static final MachineRegistry REGISTRY = new MachineRegistry(RotaryAddon.MOD_ID);
+
+    public static final RotaryRecipeType GRINDING = REGISTRY.recipeType("grinding", 1, 1, 0, 1);
+    public static final RotaryRecipeType FERMENTING = REGISTRY.recipeType("fermenting", 1, 0, 0, 1);
+    public static final RotaryRecipeType CENTRIFUGING = REGISTRY.recipeType("centrifuging", 1, 3, 0, 1);
+    public static final RotaryRecipeType FRACTIONATING = REGISTRY.recipeType("fractionating", 1, 0, 1, 1);
+
+    public static final MachineDefinition GRINDER = REGISTRY.machine("grinder")
+            .profile(RotaryProfiles.GRINDER)
+            .recipe(GRINDING)
+            .items(1, 1)
+            .tanks(0, 4000)
+            .build();
+    public static final MachineDefinition FERMENTER = REGISTRY.machine("fermenter")
+            .profile(RotaryProfiles.FERMENTER)
+            .recipe(FERMENTING)
+            .items(1, 0)
+            .tanks(0, 4000)
+            .build();
+    public static final MachineDefinition CENTRIFUGE = REGISTRY.machine("centrifuge")
+            .profile(RotaryProfiles.CENTRIFUGE)
+            .recipe(CENTRIFUGING)
+            .items(1, 3)
+            .tanks(0, 10000)
+            .build();
+    public static final MachineDefinition FRACTIONATOR = REGISTRY.machine("fractionator")
+            .profile(RotaryProfiles.FRACTIONATOR)
+            .recipe(FRACTIONATING)
+            .items(1, 0)
+            .tanks(8000, 8000)
+            .inputFluid(stack -> stack.getFluid().isSame(RotaryFluids.ETHANOL.get()))
+            .build();
+
+    private static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(Registries.BLOCK, RotaryAddon.MOD_ID);
+    private static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(Registries.ITEM, RotaryAddon.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, RotaryAddon.MOD_ID);
-
-    public static final DeferredHolder<Block, GrinderBlock> GRINDER = BLOCKS.register("grinder",
-            () -> new GrinderBlock(machineProperties()));
-    public static final DeferredHolder<Item, BlockItem> GRINDER_ITEM = ITEMS.register("grinder",
-            () -> new BlockItem(GRINDER.get(), new Item.Properties()));
-
-    public static final DeferredHolder<Block, FermenterBlock> FERMENTER = BLOCKS.register("fermenter",
-            () -> new FermenterBlock(machineProperties()));
-    public static final DeferredHolder<Item, BlockItem> FERMENTER_ITEM = ITEMS.register("fermenter",
-            () -> new BlockItem(FERMENTER.get(), new Item.Properties()));
-
-    public static final DeferredHolder<Block, CentrifugeBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
-            () -> new CentrifugeBlock(machineProperties()));
-    public static final DeferredHolder<Item, BlockItem> CENTRIFUGE_ITEM = ITEMS.register("centrifuge",
-            () -> new BlockItem(CENTRIFUGE.get(), new Item.Properties()));
 
     public static final DeferredHolder<Block, GasEngineBlock> GAS_ENGINE = BLOCKS.register("gas_engine",
             () -> new GasEngineBlock(machineProperties()));
     public static final DeferredHolder<Item, BlockItem> GAS_ENGINE_ITEM = ITEMS.register("gas_engine",
             () -> new BlockItem(GAS_ENGINE.get(), new Item.Properties()));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrinderBlockEntity>> GRINDER_BE =
-            BLOCK_ENTITIES.register("grinder", () -> BlockEntityType.Builder
-                    .of(GrinderBlockEntity::new, GRINDER.get())
-                    .build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FermenterBlockEntity>> FERMENTER_BE =
-            BLOCK_ENTITIES.register("fermenter", () -> BlockEntityType.Builder
-                    .of(FermenterBlockEntity::new, FERMENTER.get())
-                    .build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CentrifugeBlockEntity>> CENTRIFUGE_BE =
-            BLOCK_ENTITIES.register("centrifuge", () -> BlockEntityType.Builder
-                    .of(CentrifugeBlockEntity::new, CENTRIFUGE.get())
-                    .build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasEngineBlockEntity>> GAS_ENGINE_BE =
             BLOCK_ENTITIES.register("gas_engine", () -> BlockEntityType.Builder
                     .of(GasEngineBlockEntity::new, GAS_ENGINE.get())
@@ -63,6 +74,7 @@ public final class RotaryMachines {
     }
 
     public static void register(IEventBus modBus) {
+        REGISTRY.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

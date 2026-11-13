@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "GFG",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "F": {
+      "item": "create:blaze_burner"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:jet_engine"
+  }
+}
