@@ -4,5 +4,8 @@ map_Kd #axis
 newmtl axis_top
 map_Kd #axis_top
 
+newmtl cogwheel
+map_Kd #cogwheel
+
 newmtl large_cogwheel
 map_Kd #large_cogwheel

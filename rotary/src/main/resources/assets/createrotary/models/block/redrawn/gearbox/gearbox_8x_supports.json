@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/gearbox/gearbox_8x_supports.obj",
+  "textures": {
+    "andesite_casing": "create:block/andesite_casing",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "cogwheel": "create:block/cogwheel",
+    "andesite_funnel_frame": "create:block/funnel/andesite_funnel_frame",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "large_cogwheel": "create:block/large_cogwheel",
+    "particle": "create:block/andesite_casing"
+  }
+}
