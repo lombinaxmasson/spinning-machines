@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BGB",
+    "PFP",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    },
+    "F": {
+      "item": "create:blaze_burner"
+    }
+  },
+  "result": {
+    "id": "createrotary:purifier"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "createrotary:grinding",
+  "ingredients": [
+    {
+      "tag": "c:ores/zinc"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:zinc_dust",
+      "count": 2
+    }
+  ],
+  "processing_time": 200,
+  "rc_torque": 128,
+  "rc_speed": 32,
+  "rc_curve": "log"
+}

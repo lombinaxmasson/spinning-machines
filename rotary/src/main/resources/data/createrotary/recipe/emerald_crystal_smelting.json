@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "createrotary:emerald_crystal"
+  },
+  "result": {
+    "id": "minecraft:emerald"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

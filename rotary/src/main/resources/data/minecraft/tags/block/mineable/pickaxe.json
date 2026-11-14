@@ -13,6 +13,10 @@
     "createrotary:jet_engine",
     "createrotary:fe_motor",
     "createrotary:fe_generator",
-    "createrotary:fractionator"
+    "createrotary:fractionator",
+    "createrotary:extractor",
+    "createrotary:purifier",
+    "createrotary:crystallizer",
+    "createrotary:compactor"
   ]
 }

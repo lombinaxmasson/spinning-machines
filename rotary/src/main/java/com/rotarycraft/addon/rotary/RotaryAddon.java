@@ -14,6 +14,7 @@ import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.rotarycraft.addon.rotary.machine.RotaryProfiles;
 import com.rotarycraft.addon.rotary.material.RotaryMaterials;
+import com.rotarycraft.addon.rotary.material.RotaryOres;
 import com.rotarycraft.addon.rotary.power.RotaryPower;
 import com.rotarycraft.addon.rotary.transmission.RotaryTransmissions;
 import com.simibubi.create.api.stress.BlockStressValues;
@@ -27,7 +28,9 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 
 @Mod(AddonConstants.ROTARY_MOD_ID)
 public final class RotaryAddon {
@@ -42,11 +45,13 @@ public final class RotaryAddon {
         RotaryEngines.register(modBus);
         RotaryPower.register(modBus);
         RotaryMaterials.register(modBus);
+        RotaryOres.register(modBus);
         DebugBlocks.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RotaryKineticsConfig.SPEC);
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::addCreative);
         modBus.addListener(this::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(RotaryAddon::onFurnaceFuel);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             RotaryClient.init(modBus);
         }
@@ -98,6 +103,12 @@ public final class RotaryAddon {
                 (be, side) -> be.energyStorage(side));
     }
 
+    private static void onFurnaceFuel(FurnaceFuelBurnTimeEvent event) {
+        if (event.getItemStack().is(RotaryMaterials.ANTHRACITE.get())) {
+            event.setBurnTime(6400);
+        }
+    }
+
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(DebugBlocks.DEBUG_GENERATOR_ITEM.get());
@@ -124,6 +135,12 @@ public final class RotaryAddon {
             event.accept(RotaryMaterials.HSLA_STEEL_INGOT.get());
             event.accept(RotaryMaterials.BASE_PANEL.get());
             event.accept(RotaryMaterials.STEEL_GEAR.get());
+            event.accept(RotaryMaterials.ANTHRACITE.get());
+            for (RotaryOres.OreKind kind : RotaryOres.KINDS) {
+                for (var item : kind.products()) {
+                    event.accept(item.get());
+                }
+            }
         }
     }
 }

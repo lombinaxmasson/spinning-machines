@@ -1,0 +1,27 @@
+{
+  "type": "createrotary:purifying",
+  "ingredients": [
+    {
+      "item": "createrotary:lapis_slurry"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:lapis_solution"
+    },
+    {
+      "id": "createrotary:lapis_solution",
+      "chance": 0.25
+    }
+  ],
+  "heat_requirement": "heated",
+  "processing_time": 240,
+  "rc_torque": 1,
+  "rc_speed": 8192,
+  "rc_curve": "sqrt"
+}

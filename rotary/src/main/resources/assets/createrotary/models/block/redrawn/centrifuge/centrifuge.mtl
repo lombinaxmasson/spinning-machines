@@ -1,0 +1,8 @@
+newmtl andesite_funnel_frame
+map_Kd #andesite_funnel_frame
+
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top

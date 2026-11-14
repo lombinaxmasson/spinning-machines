@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "createrotary:quartz_crystal"
+  },
+  "result": {
+    "id": "minecraft:quartz"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

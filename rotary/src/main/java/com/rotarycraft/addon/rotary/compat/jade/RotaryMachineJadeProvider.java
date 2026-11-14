@@ -47,6 +47,9 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
             } else if (!machine.hasEnoughSpeedNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.too_slow")
                         .withStyle(ChatFormatting.RED));
+            } else if (!machine.hasHeatNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.needs_heat")
+                        .withStyle(ChatFormatting.RED));
             } else if (!machine.hasTorqueHeadroomNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.low_torque")
                         .withStyle(ChatFormatting.RED));

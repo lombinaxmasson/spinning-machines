@@ -7,6 +7,9 @@ import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
 import com.rotarycraft.addon.common.recipe.RotaryRecipeInput;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.content.processing.recipe.HeatCondition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +52,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
     private int syncCooldown = 10;
     private double activeTorqueNm;
     private double activeSpeedRadPerSec;
+    private HeatCondition requiredHeat = HeatCondition.NONE;
 
     public RotaryProcessingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, MachineSpec spec) {
         super(type, pos, state);
@@ -115,7 +119,27 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
 
     public boolean isOutputBlockedNow() {
         return this.hasRecipe && !this.working && this.progress >= this.duration
-                && this.hasEnoughSpeed() && this.hasTorqueHeadroom();
+                && this.hasEnoughSpeed() && this.hasHeatNow() && this.hasTorqueHeadroom();
+    }
+
+    public boolean hasHeatNow() {
+        return this.requiredHeat == HeatCondition.NONE
+                || this.requiredHeat.testBlazeBurner(this.scanHeatLevel());
+    }
+
+    private HeatLevel scanHeatLevel() {
+        if (this.level == null || this.worldPosition == null) {
+            return HeatLevel.NONE;
+        }
+        HeatLevel best = HeatLevel.NONE;
+        for (Direction direction : Direction.values()) {
+            HeatLevel level = BasinBlockEntity.getHeatLevelOf(
+                    this.level.getBlockState(this.worldPosition.relative(direction)));
+            if (level.ordinal() > best.ordinal()) {
+                best = level;
+            }
+        }
+        return best;
     }
 
     public FluidTank inputTank() {
@@ -154,7 +178,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         boolean wasWorking = this.working;
         this.working = false;
 
-        if (this.recipe != null && this.hasEnoughSpeed() && this.hasTorqueHeadroom()) {
+        if (this.recipe != null && this.hasEnoughSpeed() && this.hasHeatNow() && this.hasTorqueHeadroom()) {
             RotaryProcessingRecipe active = this.recipe.value();
             float ratio = Math.abs(this.getSpeed()) / Math.max(1.0E-4F, this.requiredRpm());
             float factor = Math.min(active.timeCurve().progressPerTick(ratio, active.curveFactor()),
@@ -236,6 +260,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
             this.duration = this.spec.defaultDurationTicks();
             this.activeTorqueNm = this.spec.profile().torqueNm();
             this.activeSpeedRadPerSec = this.spec.profile().ratedSpeedRadPerSec();
+            this.requiredHeat = HeatCondition.NONE;
             return;
         }
 
@@ -251,6 +276,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         this.activeTorqueNm = Math.max(profile.torqueNm(), found.value().requiredTorqueNm(profile.torqueNm()));
         this.activeSpeedRadPerSec = Math.max(profile.ratedSpeedRadPerSec(),
                 found.value().requiredSpeedRadPerSec(profile.ratedSpeedRadPerSec()));
+        this.requiredHeat = found.value().getRequiredHeat();
     }
 
     private List<ItemStack> inputStacks() {
@@ -267,10 +293,9 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
             return false;
         }
 
-        for (ItemStack stack : processing.getRollableResultsAsItemStacks()) {
-            if (!this.inventory.canFitOutput(stack)) {
-                return false;
-            }
+        List<ItemStack> rolledResults = processing.rollResults(this.level.getRandom());
+        if (!this.inventory.canFitOutputs(rolledResults)) {
+            return false;
         }
 
         FluidTank simulated = new FluidTank(this.outputTank.getCapacity());
@@ -293,7 +318,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
             this.inputTank.drain(ingredient.amount(), IFluidHandler.FluidAction.EXECUTE);
         }
 
-        for (ItemStack stack : processing.rollResults(this.level.getRandom())) {
+        for (ItemStack stack : rolledResults) {
             this.inventory.addOutput(stack);
         }
         for (FluidStack fluid : processing.getFluidResults()) {
@@ -322,6 +347,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         tag.putBoolean("HasRecipe", this.hasRecipe);
         tag.putDouble("ActiveTorque", this.activeTorqueNm);
         tag.putDouble("ActiveSpeed", this.activeSpeedRadPerSec);
+        tag.putInt("RequiredHeat", this.requiredHeat.ordinal());
         if (this.lastRecipeId != null) {
             tag.putString("RecipeId", this.lastRecipeId.toString());
         }
@@ -347,6 +373,9 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
                 ? tag.getDouble("ActiveTorque") : this.spec.profile().torqueNm();
         this.activeSpeedRadPerSec = tag.contains("ActiveSpeed")
                 ? tag.getDouble("ActiveSpeed") : this.spec.profile().ratedSpeedRadPerSec();
+        int heatOrdinal = tag.getInt("RequiredHeat");
+        this.requiredHeat = heatOrdinal >= 0 && heatOrdinal < HeatCondition.values().length
+                ? HeatCondition.values()[heatOrdinal] : HeatCondition.NONE;
         if (tag.contains("RecipeId")) {
             this.lastRecipeId = ResourceLocation.tryParse(tag.getString("RecipeId"));
         }
@@ -370,6 +399,9 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
                     .withStyle(ChatFormatting.DARK_GRAY));
         } else if (!this.hasEnoughSpeed()) {
             tooltip.add(Component.translatable("createrotary.goggles.too_slow")
+                    .withStyle(ChatFormatting.RED));
+        } else if (!this.hasHeatNow()) {
+            tooltip.add(Component.translatable("createrotary.goggles.needs_heat")
                     .withStyle(ChatFormatting.RED));
         } else if (!this.hasTorqueHeadroom()) {
             tooltip.add(Component.translatable("createrotary.goggles.low_torque")

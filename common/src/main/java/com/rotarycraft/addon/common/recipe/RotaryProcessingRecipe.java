@@ -75,6 +75,11 @@ public class RotaryProcessingRecipe extends ProcessingRecipe<RotaryRecipeInput, 
         return true;
     }
 
+    @Override
+    protected boolean canRequireHeat() {
+        return true;
+    }
+
     public double requiredTorqueNm(double fallback) {
         return this.params.requiredTorqueNm(fallback);
     }

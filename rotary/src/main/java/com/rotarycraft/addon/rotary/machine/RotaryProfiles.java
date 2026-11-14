@@ -13,6 +13,10 @@ public final class RotaryProfiles {
     public static final RotaryProfile MICRO_TURBINE = new RotaryProfile("Micro Turbine", 16.0D, 131072.0D);
     public static final RotaryProfile JET_ENGINE = new RotaryProfile("Jet Engine", 1024.0D, 65536.0D);
     public static final RotaryProfile FRACTIONATOR = new RotaryProfile("Fractionator", 1.0D, 8192.0D);
+    public static final RotaryProfile EXTRACTOR = new RotaryProfile("Extractor", 1.0D, 2048.0D);
+    public static final RotaryProfile PURIFIER = new RotaryProfile("Purifier", 1.0D, 8192.0D);
+    public static final RotaryProfile CRYSTALLIZER = new RotaryProfile("Crystallizer", 1.0D, 1024.0D);
+    public static final RotaryProfile COMPACTOR = new RotaryProfile("Compactor", 4096.0D, 1.0D);
     public static final RotaryProfile FE_MOTOR = new RotaryProfile("DC Electric Motor", 4.0D, 256.0D);
     public static final RotaryProfile FE_GENERATOR = new RotaryProfile("DC Generator", 4.0D, 256.0D);
 

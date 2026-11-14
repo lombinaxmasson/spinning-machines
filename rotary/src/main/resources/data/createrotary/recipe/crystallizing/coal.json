@@ -1,0 +1,21 @@
+{
+  "type": "createrotary:crystallizing",
+  "ingredients": [
+    {
+      "item": "createrotary:coal_solution"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:coal_crystal"
+    },
+    {
+      "id": "createrotary:coal_crystal",
+      "chance": 0.25
+    }
+  ],
+  "processing_time": 200,
+  "rc_torque": 1,
+  "rc_speed": 1024,
+  "rc_curve": "linear"
+}

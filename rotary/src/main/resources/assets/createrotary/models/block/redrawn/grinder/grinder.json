@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/grinder/grinder.obj",
+  "textures": {
+    "andesite_casing": "create:block/andesite_casing",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "crushing_wheel_insert": "create:block/crushing_wheel_insert",
+    "crushing_wheel_plates": "create:block/crushing_wheel_plates",
+    "andesite_funnel_frame": "create:block/funnel/andesite_funnel_frame",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "spruce_log_top": "minecraft:block/spruce_log_top",
+    "particle": "create:block/andesite_casing"
+  }
+}

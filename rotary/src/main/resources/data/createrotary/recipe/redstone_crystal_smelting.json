@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "createrotary:redstone_crystal"
+  },
+  "result": {
+    "id": "minecraft:redstone",
+    "count": 4
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

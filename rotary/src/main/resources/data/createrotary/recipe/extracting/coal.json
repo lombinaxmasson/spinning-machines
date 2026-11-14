@@ -1,0 +1,26 @@
+{
+  "type": "createrotary:extracting",
+  "ingredients": [
+    {
+      "item": "createrotary:coal_dust"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:coal_slurry"
+    },
+    {
+      "id": "createrotary:coal_slurry",
+      "chance": 0.5
+    }
+  ],
+  "processing_time": 200,
+  "rc_torque": 1,
+  "rc_speed": 2048,
+  "rc_curve": "log"
+}

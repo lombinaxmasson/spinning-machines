@@ -25,6 +25,9 @@ public final class RotaryClient {
         modBus.addListener(RotaryWormRenderer::registerAdditionalModels);
         modBus.addListener(RotaryWormRenderer::modelBakingCompleted);
         modBus.addListener(RotaryWormRenderer::registerRenderers);
+        modBus.addListener(RotaryMachinePartsRenderer::registerAdditionalModels);
+        modBus.addListener(RotaryMachinePartsRenderer::modelBakingCompleted);
+        modBus.addListener(RotaryMachinePartsRenderer::registerRenderers);
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {

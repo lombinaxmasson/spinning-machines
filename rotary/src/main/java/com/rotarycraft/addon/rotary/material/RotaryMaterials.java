@@ -18,6 +18,8 @@ public final class RotaryMaterials {
             ITEMS.register("base_panel", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> STEEL_GEAR =
             ITEMS.register("steel_gear", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> ANTHRACITE =
+            ITEMS.register("anthracite", () -> new Item(new Item.Properties()));
 
     private RotaryMaterials() {
     }

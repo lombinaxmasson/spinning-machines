@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "create:block/railway_casing",
+    "down": "create:block/railway_casing",
+    "up": "create:block/railway_casing",
+    "north": "create:block/railway_casing",
+    "south": "create:block/railway_casing",
+    "east": "create:block/railway_casing",
+    "west": "create:block/railway_casing"
+  }
+}

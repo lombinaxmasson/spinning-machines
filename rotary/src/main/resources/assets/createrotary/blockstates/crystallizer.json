@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer"
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/crystallizer/crystallizer",
+      "x": 90
+    }
+  }
+}

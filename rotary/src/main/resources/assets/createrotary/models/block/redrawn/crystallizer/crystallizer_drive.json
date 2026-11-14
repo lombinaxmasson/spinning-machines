@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/crystallizer/crystallizer_drive.obj",
+  "textures": {
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "copper_underside": "create:block/copper_underside",
+    "andesite_funnel_frame": "create:block/funnel/andesite_funnel_frame",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "framed_glass": "create:block/palettes/framed_glass",
+    "particle": "create:block/axis"
+  }
+}

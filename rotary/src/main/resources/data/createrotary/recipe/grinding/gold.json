@@ -1,0 +1,18 @@
+{
+  "type": "createrotary:grinding",
+  "ingredients": [
+    {
+      "item": "minecraft:raw_gold"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:gold_dust",
+      "count": 2
+    }
+  ],
+  "processing_time": 200,
+  "rc_torque": 128,
+  "rc_speed": 32,
+  "rc_curve": "log"
+}

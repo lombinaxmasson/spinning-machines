@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BIB",
+    "PGP",
+    "PPP"
+  ],
+  "key": {
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    }
+  },
+  "result": {
+    "id": "createrotary:extractor"
+  }
+}

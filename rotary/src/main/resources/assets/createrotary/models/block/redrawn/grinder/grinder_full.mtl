@@ -1,0 +1,26 @@
+newmtl andesite_casing
+map_Kd #andesite_casing
+
+newmtl andesite_funnel_frame
+map_Kd #andesite_funnel_frame
+
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top
+
+newmtl crushing_wheel_insert
+map_Kd #crushing_wheel_insert
+
+newmtl crushing_wheel_plates
+map_Kd #crushing_wheel_plates
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top
+
+newmtl spruce_log_top
+map_Kd #spruce_log_top

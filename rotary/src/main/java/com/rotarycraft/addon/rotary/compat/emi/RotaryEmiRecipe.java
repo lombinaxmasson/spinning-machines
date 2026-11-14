@@ -2,6 +2,7 @@ package com.rotarycraft.addon.rotary.compat.emi;
 
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
+import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
@@ -22,7 +23,7 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
     private final RotaryProcessingRecipe recipe;
 
     public RotaryEmiRecipe(EmiRecipeCategory category, ResourceLocation id, RotaryProcessingRecipe recipe) {
-        super(category, id, 160, 80);
+        super(category, id, 160, 90);
         this.recipe = recipe;
 
         for (Ingredient ingredient : recipe.getIngredients()) {
@@ -75,6 +76,13 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
                         speed > 0.0D ? number(RotaryMath.mappedRpm(speed)) : "-"), 8, 58, 0x7F7F7F, false);
         widgets.addText(Component.translatable("createrotary.emi.time",
                         duration > 0 ? duration : 160, this.recipe.timeCurve().getSerializedName()), 8, 68, 0x7F7F7F, false);
+
+        HeatCondition heat = this.recipe.getRequiredHeat();
+        if (heat != HeatCondition.NONE) {
+            widgets.addText(Component.translatable("createrotary.emi.heat",
+                            Component.translatable("createrotary.heat." + heat.getSerializedName())),
+                    8, 78, 0xB16A00, false);
+        }
     }
 
     private static String number(double value) {
