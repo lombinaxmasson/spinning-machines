@@ -212,6 +212,11 @@
   "createrotary.goggles.lava_maker_progress": "Melts at %1$s °C: %2$s / %3$s J",
   "createrotary.goggles.lava_maker_energy": "Melting: %1$s kJ",
   "emi.category.createrotary.distilling": "Distilling",
+  "emi.category.createrotary.melting": "Melting",
+  "emi.category.createrotary.obsidianizing": "Obsidianizing",
+  "createrotary.emi.temperature_range": "Temperature: %1$s-%2$s °C",
+  "createrotary.emi.energy": "Energy: %1$s J",
+  "createrotary.cvt.ratio": "CVT Ratio",
   "createrotary.ponder.distiller.header": "Refining Biofuel",
   "createrotary.ponder.obsidian.header": "Making Obsidian",
   "createrotary.ponder.lava_maker.header": "Melting Rock into Lava"

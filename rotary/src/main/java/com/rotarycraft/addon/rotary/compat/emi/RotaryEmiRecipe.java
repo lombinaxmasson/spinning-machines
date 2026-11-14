@@ -23,7 +23,7 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
     private final RotaryProcessingRecipe recipe;
 
     public RotaryEmiRecipe(EmiRecipeCategory category, ResourceLocation id, RotaryProcessingRecipe recipe) {
-        super(category, id, 160, 100);
+        super(category, id, 160, 110);
         this.recipe = recipe;
 
         for (Ingredient ingredient : recipe.getIngredients()) {
@@ -84,9 +84,17 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
                     8, 78, 0xB16A00, false);
         }
         int temperature = this.recipe.requiredTemperatureCelsius();
-        if (temperature > 0) {
+        int temperatureMax = this.recipe.requiredTemperatureMaxCelsius();
+        if (temperatureMax > 0) {
+            widgets.addText(Component.translatable("createrotary.emi.temperature_range",
+                            temperature, temperatureMax), 8, 88, 0xB16A00, false);
+        } else if (temperature > 0) {
             widgets.addText(Component.translatable("createrotary.emi.temperature", temperature),
                     8, 88, 0xB16A00, false);
+        }
+        if (this.recipe.energyJoules() > 0) {
+            widgets.addText(Component.translatable("createrotary.emi.energy",
+                            this.recipe.energyJoules()), 8, 98, 0xB16A00, false);
         }
     }
 

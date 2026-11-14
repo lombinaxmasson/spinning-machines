@@ -212,6 +212,11 @@
   "createrotary.goggles.lava_maker_progress": "%1$s °C 熔化：%2$s / %3$s J",
   "createrotary.goggles.lava_maker_energy": "熔炼进度：%1$s kJ",
   "emi.category.createrotary.distilling": "蒸馏",
+  "emi.category.createrotary.melting": "熔炼",
+  "emi.category.createrotary.obsidianizing": "黑曜石化",
+  "createrotary.emi.temperature_range": "温度：%1$s-%2$s °C",
+  "createrotary.emi.energy": "能量：%1$s J",
+  "createrotary.cvt.ratio": "CVT 传动比",
   "createrotary.ponder.distiller.header": "精炼生物燃料",
   "createrotary.ponder.obsidian.header": "制造黑曜石",
   "createrotary.ponder.lava_maker.header": "熔岩造岩浆"

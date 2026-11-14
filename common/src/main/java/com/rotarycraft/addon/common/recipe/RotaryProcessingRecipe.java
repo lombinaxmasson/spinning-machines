@@ -109,6 +109,22 @@ public class RotaryProcessingRecipe extends ProcessingRecipe<RotaryRecipeInput, 
         return this.params.temperatureCelsius();
     }
 
+    public int requiredTemperatureMaxCelsius() {
+        return this.params.temperatureMaxCelsius();
+    }
+
+    public long energyJoules() {
+        return this.params.energyJoules();
+    }
+
+    public boolean matchesTemperature(int celsius) {
+        if (celsius < this.requiredTemperatureCelsius()) {
+            return false;
+        }
+        int max = this.params.temperatureMaxCelsius();
+        return max <= 0 || celsius <= max;
+    }
+
     public TimeCurve timeCurve() {
         return this.params.timeCurve();
     }

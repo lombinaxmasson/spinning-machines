@@ -1,0 +1,17 @@
+{
+  "type": "createrotary:melting",
+  "ingredients": [
+    {
+      "item": "minecraft:netherrack"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:lava",
+      "amount": 2000
+    }
+  ],
+  "processing_time": 160,
+  "rc_temperature": 600,
+  "rc_energy": 480000
+}

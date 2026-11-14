@@ -74,6 +74,12 @@ public final class MachineRegistry {
         }
     }
 
+    public static <T extends net.minecraft.world.level.block.entity.BlockEntity & RotaryItemFluidAccess>
+    void registerMachineCapabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (be, side) -> be.getItemHandler(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) -> be.getFluidHandler(side));
+    }
+
     public void registerStressImpacts() {
         for (MachineDefinition machine : this.machines) {
             RotaryProfile profile = machine.spec().profile();
@@ -96,6 +102,7 @@ public final class MachineRegistry {
         private Predicate<FluidStack> inputFluidFilter = stack -> true;
         private final List<MachineSpec.TankSpec> extraInputTanks = new ArrayList<>();
         private boolean noShaft;
+        private MachineSideConfig sideConfig;
         private BlockBehaviour.Properties properties =
                 BlockBehaviour.Properties.of().strength(3.0F).noOcclusion();
 
@@ -151,6 +158,11 @@ public final class MachineRegistry {
             return this;
         }
 
+        public MachineBuilder sideConfig(MachineSideConfig sideConfig) {
+            this.sideConfig = sideConfig;
+            return this;
+        }
+
         @SuppressWarnings({"unchecked", "rawtypes"})
         public MachineDefinition build() {
             if (this.profile == null) {
@@ -164,9 +176,14 @@ public final class MachineRegistry {
             List<MachineSpec.TankSpec> inputTanks = new ArrayList<>();
             inputTanks.add(new MachineSpec.TankSpec(this.inputTankCapacity, this.inputFluidFilter));
             inputTanks.addAll(this.extraInputTanks);
+            int inputTankCount = 1 + this.extraInputTanks.size();
+            int outputTankCount = this.outputTankCapacity > 0 ? 1 : 0;
+            MachineSideConfig config = this.sideConfig != null ? this.sideConfig
+                    : MachineSideConfig.defaults(this.inputSlots, this.outputSlots,
+                            inputTankCount, outputTankCount, this.noShaft);
             MachineSpec spec = new MachineSpec(id, this.profile, this.recipeType,
                     this.inputSlots, this.outputSlots, inputTanks, this.outputTankCapacity,
-                    this.defaultDurationTicks, this.noShaft);
+                    this.defaultDurationTicks, this.noShaft, config);
 
             DeferredHolder<BlockEntityType<?>, BlockEntityType<RotaryProcessingBlockEntity>>[] typeRef =
                     new DeferredHolder[1];

@@ -35,6 +35,17 @@ public class RotaryEmiPlugin implements EmiPlugin {
         for (Map.Entry<RotaryRecipeType, EmiRecipeCategory> entry : categories.entrySet()) {
             addRecipes(registry, entry.getKey(), entry.getValue());
         }
+
+        addExtraCategory(registry, RotaryMachines.MELTING, RotaryMachines.LAVA_MAKER_ITEM.get());
+        addExtraCategory(registry, RotaryMachines.OBSIDIANIZING, RotaryMachines.OBSIDIAN_ITEM.get());
+    }
+
+    private static void addExtraCategory(EmiRegistry registry, RotaryRecipeType type,
+                                         net.minecraft.world.item.Item workstation) {
+        EmiRecipeCategory category = new EmiRecipeCategory(type.getId(), EmiStack.of(workstation));
+        registry.addCategory(category);
+        registry.addWorkstation(category, EmiStack.of(workstation));
+        addRecipes(registry, type, category);
     }
 
     @SuppressWarnings("unchecked")

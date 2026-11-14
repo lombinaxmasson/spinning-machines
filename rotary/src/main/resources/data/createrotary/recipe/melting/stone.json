@@ -1,0 +1,17 @@
+{
+  "type": "createrotary:melting",
+  "ingredients": [
+    {
+      "item": "minecraft:stone"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:lava",
+      "amount": 1000
+    }
+  ],
+  "processing_time": 160,
+  "rc_temperature": 1000,
+  "rc_energy": 5200000
+}

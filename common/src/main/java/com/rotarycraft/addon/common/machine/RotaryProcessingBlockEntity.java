@@ -1,7 +1,6 @@
 package com.rotarycraft.addon.common.machine;
 
 import com.rotarycraft.addon.common.heat.RotaryHeat;
-import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.kinetics.RotaryProfile;
 import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
@@ -31,7 +30,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
+public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
 
     private static final int MAX_PROGRESS_FACTOR = 64;
 
@@ -45,12 +44,8 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
 
     private RecipeHolder<RotaryProcessingRecipe> recipe;
     private ResourceLocation lastRecipeId;
-    private float progress;
-    private float duration;
-    private boolean working;
     private boolean hasRecipe;
     private boolean recipeDirty = true;
-    private int syncCooldown = 10;
     private double activeTorqueNm;
     private double activeSpeedRadPerSec;
     private HeatCondition requiredHeat = HeatCondition.NONE;
@@ -107,20 +102,12 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
     }
 
     @Override
-    protected boolean isWorking() {
-        return this.working;
-    }
-
-    public boolean isWorkingNow() {
-        return this.working;
+    protected float defaultDuration() {
+        return this.spec.defaultDurationTicks();
     }
 
     public boolean hasRecipeNow() {
         return this.hasRecipe;
-    }
-
-    public float progressPercent() {
-        return this.duration <= 0.0F ? 0.0F : Math.min(1.0F, this.progress / this.duration);
     }
 
     public boolean hasEnoughSpeedNow() {
@@ -180,19 +167,13 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
     }
 
     public IItemHandler getItemHandler(Direction side) {
-        if (!this.spec.noShaft() && side != null
-                && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.itemHandler;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.items(facing, side, this.inventory, this.spec.sideConfig());
     }
 
     public IFluidHandler getFluidHandler(Direction side) {
-        if (!this.spec.noShaft() && side != null
-                && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.fluidHandler;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.fluids(facing, side, (MachineFluidHandler) this.fluidHandler, this.spec.sideConfig());
     }
 
     @Override
@@ -211,12 +192,7 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-
+    protected void processServerTick() {
         RotaryHeat.Info heat = RotaryHeat.scan(this.level, this.worldPosition);
         this.targetTemperatureCelsius = heat.temperatureCelsius();
         this.temperatureCelsius = RotaryHeat.approach(this.temperatureCelsius, this.targetTemperatureCelsius);
@@ -224,43 +200,24 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         if (this.recipeDirty || this.level.getGameTime() % 20L == 0L) {
             this.refreshRecipe();
         }
+        super.processServerTick();
+    }
 
-        boolean wasWorking = this.working;
-        this.working = false;
+    @Override
+    protected boolean canProcess() {
+        return this.recipe != null && this.canOperate() && this.hasHeatNow() && this.hasEnoughTemperatureNow();
+    }
 
-        if (this.recipe != null && this.canOperate() && this.hasHeatNow() && this.hasEnoughTemperatureNow()) {
-            RotaryProcessingRecipe active = this.recipe.value();
-            float ratio = this.spec.noShaft()
-                    ? 1.0F
-                    : Math.abs(this.getSpeed()) / Math.max(1.0E-4F, this.requiredRpm());
-            float factor = Math.min(active.timeCurve().progressPerTick(ratio, active.curveFactor()),
-                    MAX_PROGRESS_FACTOR);
-            if (factor > 0.0F) {
-                this.working = true;
-                this.progress += factor;
-
-                int guard = 0;
-                while (this.progress >= this.duration && guard++ < 16) {
-                    if (!this.processOnce()) {
-                        this.progress = this.duration;
-                        this.working = false;
-                        break;
-                    }
-                    this.progress -= this.duration;
-                }
-                if (guard >= 16) {
-                    this.progress = Math.min(this.progress, this.duration);
-                }
-            }
+    @Override
+    protected float progressPerTick() {
+        if (this.recipe == null) {
+            return 0.0F;
         }
-
-        if (wasWorking != this.working) {
-            this.onWorkingStateChanged();
-        }
-        if (--this.syncCooldown <= 0) {
-            this.syncCooldown = 10;
-            this.sendData();
-        }
+        RotaryProcessingRecipe active = this.recipe.value();
+        float ratio = this.spec.noShaft()
+                ? 1.0F
+                : Math.abs(this.getSpeed()) / Math.max(1.0E-4F, this.requiredRpm());
+        return Math.min(active.timeCurve().progressPerTick(ratio, active.curveFactor()), MAX_PROGRESS_FACTOR);
     }
 
     private boolean hasTorqueHeadroom() {
@@ -349,7 +306,8 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         return stacks;
     }
 
-    private boolean processOnce() {
+    @Override
+    protected boolean processOnce() {
         RotaryProcessingRecipe processing = this.activeRecipe();
         if (processing == null) {
             return false;
@@ -391,7 +349,6 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
         }
 
         this.setChanged();
-        this.sendData();
         this.markRecipeDirty();
         return true;
     }
@@ -423,9 +380,6 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
             extraTag.put("Tank" + i, tankTag);
         }
         tag.put("ExtraInputTanks", extraTag);
-        tag.putFloat("Progress", this.progress);
-        tag.putFloat("Duration", this.duration);
-        tag.putBoolean("Working", this.working);
         tag.putBoolean("HasRecipe", this.hasRecipe);
         tag.putDouble("ActiveTorque", this.activeTorqueNm);
         tag.putDouble("ActiveSpeed", this.activeSpeedRadPerSec);
@@ -458,9 +412,6 @@ public class RotaryProcessingBlockEntity extends RotaryKineticBlockEntity {
                 }
             }
         }
-        this.progress = tag.getFloat("Progress");
-        this.duration = tag.contains("Duration") ? tag.getFloat("Duration") : this.spec.defaultDurationTicks();
-        this.working = tag.getBoolean("Working");
         this.hasRecipe = tag.getBoolean("HasRecipe");
         this.activeTorqueNm = tag.contains("ActiveTorque")
                 ? tag.getDouble("ActiveTorque") : this.spec.profile().torqueNm();

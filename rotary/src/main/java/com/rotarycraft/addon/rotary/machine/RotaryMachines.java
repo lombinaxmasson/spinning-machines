@@ -25,6 +25,8 @@ public final class RotaryMachines {
     public static final RotaryRecipeType CENTRIFUGING = REGISTRY.recipeType("centrifuging", 1, 3, 0, 1);
     public static final RotaryRecipeType FRACTIONATING = REGISTRY.recipeType("fractionating", 1, 0, 1, 1);
     public static final RotaryRecipeType DISTILLING = REGISTRY.recipeType("distilling", 0, 0, 1, 1);
+    public static final RotaryRecipeType MELTING = REGISTRY.recipeType("melting", 1, 0, 0, 1);
+    public static final RotaryRecipeType OBSIDIANIZING = REGISTRY.recipeType("obsidianizing", 0, 2, 2, 0);
     public static final RotaryRecipeType EXTRACTING = REGISTRY.recipeType("extracting", 1, 2, 1, 0);
     public static final RotaryRecipeType PURIFYING = REGISTRY.recipeType("purifying", 1, 2, 1, 0);
     public static final RotaryRecipeType CRYSTALLIZING = REGISTRY.recipeType("crystallizing", 1, 2, 0, 0);

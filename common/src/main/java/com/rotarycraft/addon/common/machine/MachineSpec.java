@@ -9,7 +9,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public record MachineSpec(ResourceLocation id, RotaryProfile profile, RotaryRecipeType recipeType,
                           int inputSlots, int outputSlots, List<TankSpec> inputTanks,
-                          int outputTankCapacity, int defaultDurationTicks, boolean noShaft) {
+                          int outputTankCapacity, int defaultDurationTicks, boolean noShaft,
+                          MachineSideConfig sideConfig) {
 
     public MachineSpec {
         if (inputSlots < 0 || outputSlots < 0) {
@@ -23,6 +24,9 @@ public record MachineSpec(ResourceLocation id, RotaryProfile profile, RotaryReci
         }
         if (defaultDurationTicks < 1) {
             throw new IllegalArgumentException("Default duration must be positive");
+        }
+        if (sideConfig == null) {
+            throw new IllegalArgumentException("Side config is required");
         }
         inputTanks = List.copyOf(inputTanks);
     }

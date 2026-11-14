@@ -1,11 +1,16 @@
 package com.rotarycraft.addon.rotary.machine;
 
 import com.rotarycraft.addon.common.heat.RotaryHeat;
-import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.kinetics.RotaryProfile;
 import com.rotarycraft.addon.common.machine.MachineFluidHandler;
 import com.rotarycraft.addon.common.machine.MachineInventory;
+import com.rotarycraft.addon.common.machine.MachineIoMode;
+import com.rotarycraft.addon.common.machine.MachineSideConfig;
+import com.rotarycraft.addon.common.machine.MachineSides;
+import com.rotarycraft.addon.common.machine.RotaryItemFluidAccess;
+import com.rotarycraft.addon.common.machine.RotaryProcessBlockEntity;
+import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import java.util.List;
@@ -16,37 +21,34 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
+public class LavaMakerBlockEntity extends RotaryProcessBlockEntity implements RotaryItemFluidAccess {
 
     public static final int INPUT_SLOTS = 9;
     public static final int LAVA_CAPACITY = 16000;
     public static final int MAX_TEMPERATURE = 1800;
-
-    private record MeltRecipe(ItemStack input, int lavaAmount, int temperature, long energy) {
-    }
-
-    private static final List<MeltRecipe> MELT_RECIPES = List.of(
-            new MeltRecipe(new ItemStack(Items.STONE), 1000, 1000, 5_200_000L),
-            new MeltRecipe(new ItemStack(Items.COBBLESTONE), 500, 1000, 3_120_000L),
-            new MeltRecipe(new ItemStack(Items.NETHERRACK), 2000, 600, 480_000L),
-            new MeltRecipe(new ItemStack(Items.STONE_BRICKS), 1000, 1200, 4_160_000L));
+    private static final MachineSideConfig SIDES =
+            MachineSideConfig.defaults(INPUT_SLOTS, 0, 0, 1, false);
 
     private final MachineInventory inventory = new MachineInventory(INPUT_SLOTS, 0, this::setChanged) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return super.isItemValid(slot, stack) && LavaMakerBlockEntity.recipeFor(stack) != null;
+            return super.isItemValid(slot, stack) && LavaMakerBlockEntity.this.findRecipe(stack) != null;
         }
     };
     private final FluidTank lavaTank = new FluidTank(LAVA_CAPACITY,
@@ -56,13 +58,14 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
             LavaMakerBlockEntity.this.setChanged();
         }
     };
-    private final IFluidHandler fluidHandler = new MachineFluidHandler(List.of(), this.lavaTank);
+    private final IFluidHandler fluidHandler =
+            new MachineFluidHandler(List.of(this.lavaTank), List.of(MachineIoMode.OUTPUT));
 
     private double energyJoules;
     private int temperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
     private int temperatureTimer = 20;
-    private int syncCooldown = 10;
-    private boolean working;
+    private List<RecipeHolder<RotaryProcessingRecipe>> recipes;
+    private int recipeRefresh;
 
     public LavaMakerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -71,15 +74,6 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
     @Override
     protected RotaryProfile profile() {
         return RotaryProfiles.LAVA_MAKER;
-    }
-
-    @Override
-    protected boolean isWorking() {
-        return this.working;
-    }
-
-    public boolean isWorkingNow() {
-        return this.working;
     }
 
     public int temperatureCelsius() {
@@ -95,28 +89,17 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
     }
 
     public IItemHandler getItemHandler(Direction side) {
-        if (side != null && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.inventory;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.items(facing, side, this.inventory, SIDES);
     }
 
     public IFluidHandler getFluidHandler(Direction side) {
-        if (side != null && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.fluidHandler;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.fluids(facing, side, (MachineFluidHandler) this.fluidHandler, SIDES);
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-
-        boolean wasWorking = this.working;
-        this.working = false;
+    protected void processServerTick() {
         double power = this.availablePower();
 
         if (--this.temperatureTimer <= 0) {
@@ -124,13 +107,18 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
             this.updateTemperature(power);
             this.meltAdjacentIce();
         }
+        if (--this.recipeRefresh <= 0) {
+            this.refreshRecipes();
+        }
 
-        MeltRecipe recipe = this.firstRecipe();
-        if (recipe != null && this.temperatureCelsius >= recipe.temperature()) {
-            if (this.lavaTank.getFluidAmount() + recipe.lavaAmount() <= this.lavaTank.getCapacity()) {
-                this.working = true;
+        boolean active = false;
+        RotaryProcessingRecipe recipe = this.firstRecipe();
+        if (recipe != null && this.temperatureCelsius >= recipe.requiredTemperatureCelsius()) {
+            FluidStack output = recipe.getFluidResults().get(0);
+            if (this.lavaTank.getFluidAmount() + output.getAmount() <= this.lavaTank.getCapacity()) {
+                active = true;
                 this.energyJoules += power;
-                if (this.energyJoules >= recipe.energy()) {
+                if (this.energyJoules >= recipe.energyJoules()) {
                     this.melt(recipe);
                 }
             }
@@ -140,14 +128,17 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
                 this.energyJoules = 0.0D;
             }
         }
+        this.setWorking(active);
+    }
 
-        if (wasWorking != this.working) {
-            this.onWorkingStateChanged();
-        }
-        if (--this.syncCooldown <= 0) {
-            this.syncCooldown = 10;
-            this.sendData();
-        }
+    @Override
+    protected boolean canProcess() {
+        return false;
+    }
+
+    @Override
+    protected boolean processOnce() {
+        return false;
     }
 
     private double availablePower() {
@@ -202,9 +193,40 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
         }
     }
 
-    private MeltRecipe firstRecipe() {
+    @SuppressWarnings("unchecked")
+    private void refreshRecipes() {
+        this.recipeRefresh = 20;
+        if (this.level == null) {
+            this.recipes = List.of();
+            return;
+        }
+        RecipeType<RotaryProcessingRecipe> type =
+                (RecipeType<RotaryProcessingRecipe>) (RecipeType<?>) RotaryMachines.MELTING.rawType();
+        this.recipes = this.level.getRecipeManager().getAllRecipesFor(type);
+    }
+
+    private RotaryProcessingRecipe findRecipe(ItemStack stack) {
+        if (stack.isEmpty() || this.level == null) {
+            return null;
+        }
+        if (this.recipes == null) {
+            this.refreshRecipes();
+        }
+        for (RecipeHolder<RotaryProcessingRecipe> holder : this.recipes) {
+            RotaryProcessingRecipe recipe = holder.value();
+            if (recipe.getIngredients().isEmpty() || recipe.getFluidResults().isEmpty()) {
+                continue;
+            }
+            if (recipe.getIngredients().get(0).test(stack)) {
+                return recipe;
+            }
+        }
+        return null;
+    }
+
+    private RotaryProcessingRecipe firstRecipe() {
         for (int i = 0; i < INPUT_SLOTS; i++) {
-            MeltRecipe recipe = recipeFor(this.inventory.getStackInSlot(i));
+            RotaryProcessingRecipe recipe = this.findRecipe(this.inventory.getStackInSlot(i));
             if (recipe != null) {
                 return recipe;
             }
@@ -212,39 +234,26 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
         return null;
     }
 
-    private static MeltRecipe recipeFor(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return null;
-        }
-        for (MeltRecipe recipe : MELT_RECIPES) {
-            if (stack.is(recipe.input().getItem())) {
-                return recipe;
-            }
-        }
-        return null;
-    }
-
-    private void melt(MeltRecipe recipe) {
+    private void melt(RotaryProcessingRecipe recipe) {
+        Ingredient ingredient = recipe.getIngredients().get(0);
         for (int i = 0; i < INPUT_SLOTS; i++) {
-            if (!this.inventory.getStackInSlot(i).is(recipe.input().getItem())) {
+            if (!ingredient.test(this.inventory.getStackInSlot(i))) {
                 continue;
             }
             this.inventory.consumeInput(i, 1);
-            this.lavaTank.fill(new net.neoforged.neoforge.fluids.FluidStack(Fluids.LAVA, recipe.lavaAmount()),
-                    IFluidHandler.FluidAction.EXECUTE);
-            this.energyJoules -= recipe.energy();
+            this.lavaTank.fill(recipe.getFluidResults().get(0).copy(), IFluidHandler.FluidAction.EXECUTE);
+            this.energyJoules -= recipe.energyJoules();
             if (this.energyJoules < 0.0D) {
                 this.energyJoules = 0.0D;
             }
             this.setChanged();
-            this.sendData();
             return;
         }
     }
 
     public ItemInteractionResult tryInsertItem(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (held.isEmpty() || recipeFor(held) == null) {
+        if (held.isEmpty() || this.findRecipe(held) == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (this.level == null || this.level.isClientSide) {
@@ -283,7 +292,6 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
         tag.put("LavaTank", lavaTag);
         tag.putDouble("Energy", this.energyJoules);
         tag.putInt("Temperature", this.temperatureCelsius);
-        tag.putBoolean("Working", this.working);
     }
 
     @Override
@@ -298,7 +306,6 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
         this.energyJoules = tag.getDouble("Energy");
         this.temperatureCelsius = tag.contains("Temperature")
                 ? tag.getInt("Temperature") : RotaryHeat.AMBIENT_CELSIUS;
-        this.working = tag.getBoolean("Working");
     }
 
     @Override
@@ -306,11 +313,12 @@ public class LavaMakerBlockEntity extends RotaryKineticBlockEntity {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         tooltip.add(Component.translatable("createrotary.goggles.temperature_only", this.temperatureCelsius)
                 .withStyle(this.temperatureCelsius >= 600 ? ChatFormatting.RED : ChatFormatting.GRAY));
-        MeltRecipe recipe = this.firstRecipe();
+        RotaryProcessingRecipe recipe = this.firstRecipe();
         if (recipe != null) {
             tooltip.add(Component.translatable("createrotary.goggles.lava_maker_progress",
-                            recipe.temperature(), Math.round(this.energyJoules), recipe.energy())
-                    .withStyle(this.temperatureCelsius >= recipe.temperature()
+                            recipe.requiredTemperatureCelsius(), Math.round(this.energyJoules),
+                            recipe.energyJoules())
+                    .withStyle(this.temperatureCelsius >= recipe.requiredTemperatureCelsius()
                             ? ChatFormatting.GRAY : ChatFormatting.RED));
         } else {
             tooltip.add(Component.translatable("createrotary.goggles.no_recipe")

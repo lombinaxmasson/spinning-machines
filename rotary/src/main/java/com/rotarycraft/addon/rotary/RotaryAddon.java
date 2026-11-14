@@ -4,6 +4,7 @@ import com.rotarycraft.addon.common.AddonConstants;
 import com.rotarycraft.addon.common.kinetics.RotaryKineticsConfig;
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.machine.MachineDefinition;
+import com.rotarycraft.addon.common.machine.MachineRegistry;
 import com.rotarycraft.addon.rotary.agriculture.RotaryAgriculture;
 import com.rotarycraft.addon.rotary.client.RotaryClient;
 import com.rotarycraft.addon.rotary.debug.DebugBlocks;
@@ -97,18 +98,9 @@ public final class RotaryAddon {
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         RotaryMachines.REGISTRY.registerCapabilities(event);
         RotaryHeatSources.registerCapabilities(event);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.BIG_FURNACE_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.BIG_FURNACE_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.OBSIDIAN_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.OBSIDIAN_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RotaryMachines.LAVA_MAKER_BE.get(),
-                (be, side) -> be.getItemHandler(side));
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.LAVA_MAKER_BE.get(),
-                (be, side) -> be.getFluidHandler(side));
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.BIG_FURNACE_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.OBSIDIAN_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.LAVA_MAKER_BE.get());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.GAS_ENGINE_BE.get(),
                 (be, side) -> be.getFluidHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.HP_GAS_ENGINE_BE.get(),

@@ -1,0 +1,28 @@
+{
+  "type": "createrotary:obsidianizing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 2500
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:lava",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:obsidian",
+      "chance": 0.5
+    },
+    {
+      "id": "minecraft:cobblestone",
+      "chance": 0.5
+    }
+  ],
+  "processing_time": 160,
+  "rc_temperature": 750,
+  "rc_temperature_max": 900
+}

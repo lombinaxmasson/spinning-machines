@@ -1,11 +1,14 @@
 package com.rotarycraft.addon.rotary.machine;
 
 import com.rotarycraft.addon.common.heat.RotaryHeat;
-import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.kinetics.RotaryProfile;
 import com.rotarycraft.addon.common.machine.MachineFluidHandler;
 import com.rotarycraft.addon.common.machine.MachineInventory;
+import com.rotarycraft.addon.common.machine.MachineSideConfig;
+import com.rotarycraft.addon.common.machine.MachineSides;
+import com.rotarycraft.addon.common.machine.RotaryItemFluidAccess;
+import com.rotarycraft.addon.common.machine.RotaryProcessBlockEntity;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import java.util.List;
@@ -29,13 +32,15 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
+public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements RotaryItemFluidAccess {
 
     public static final int INPUT_SLOTS = 18;
     public static final int OUTPUT_SLOTS = 18;
     public static final int SMELT_TEMPERATURE = 400;
     public static final int LAVA_CAPACITY = 8000;
     private static final int LAVA_TEMPERATURE = 600;
+    private static final MachineSideConfig SIDES =
+            MachineSideConfig.defaults(INPUT_SLOTS, OUTPUT_SLOTS, 1, 0, false);
 
     private final MachineInventory inventory = new MachineInventory(INPUT_SLOTS, OUTPUT_SLOTS, this::onInventoryChanged) {
         @Override
@@ -53,13 +58,10 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
     private final IFluidHandler fluidHandler =
             new MachineFluidHandler(List.of(this.lavaTank), new FluidTank(0));
 
-    private float progress;
-    private boolean working;
     private boolean smeltable;
     private int scanCooldown;
     private int temperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
     private int targetTemperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
-    private int syncCooldown = 10;
 
     public BigFurnaceBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -70,26 +72,13 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
         return RotaryProfiles.BIG_FURNACE;
     }
 
-    @Override
-    protected boolean isWorking() {
-        return this.working;
-    }
-
-    public boolean isWorkingNow() {
-        return this.working;
-    }
-
     public int temperatureCelsius() {
         return this.temperatureCelsius;
     }
 
-    public float progressPercent() {
-        return Math.min(1.0F, this.progress / this.operationTicks());
-    }
-
     public boolean isOutputBlocked() {
         return this.smeltable && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower()
-                && this.progress >= this.operationTicks() && !this.working;
+                && this.progress >= this.operationTicks() && !this.isWorkingNow();
     }
 
     public int inputCount() {
@@ -122,29 +111,17 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
     }
 
     public IItemHandler getItemHandler(Direction side) {
-        if (side != null && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.inventory;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.items(facing, side, this.inventory, SIDES);
     }
 
     public IFluidHandler getFluidHandler(Direction side) {
-        if (side != null && side == this.getBlockState().getValue(DirectionalKineticBlock.FACING)) {
-            return null;
-        }
-        return this.fluidHandler;
+        Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
+        return MachineSides.fluids(facing, side, (MachineFluidHandler) this.fluidHandler, SIDES);
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-
-        boolean wasWorking = this.working;
-        this.working = false;
-
+    protected void processServerTick() {
         RotaryHeat.Info heat = RotaryHeat.scan(this.level, this.worldPosition);
         this.targetTemperatureCelsius = heat.temperatureCelsius();
         if (!this.lavaTank.isEmpty()) {
@@ -159,29 +136,22 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
             this.scanCooldown = 10;
             this.smeltable = this.scanSmeltable();
         }
+        super.processServerTick();
+    }
 
-        if (this.smeltable && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower()) {
-            this.working = true;
-            this.progress += 1.0F;
-            if (this.progress >= this.operationTicks()) {
-                if (this.smeltAll()) {
-                    this.progress -= this.operationTicks();
-                } else {
-                    this.progress = this.operationTicks();
-                    this.working = false;
-                }
-            }
-        } else if (this.progress > 0.0F) {
-            this.progress = Math.max(0.0F, this.progress - 1.0F);
-        }
+    @Override
+    protected boolean canProcess() {
+        return this.smeltable && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower();
+    }
 
-        if (wasWorking != this.working) {
-            this.onWorkingStateChanged();
-        }
-        if (--this.syncCooldown <= 0) {
-            this.syncCooldown = 10;
-            this.sendData();
-        }
+    @Override
+    protected float processDuration() {
+        return this.operationTicks();
+    }
+
+    @Override
+    protected boolean processOnce() {
+        return this.smeltAll();
     }
 
     private boolean hasPower() {
@@ -319,8 +289,6 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
         CompoundTag lavaTag = new CompoundTag();
         this.lavaTank.writeToNBT(registries, lavaTag);
         tag.put("LavaTank", lavaTag);
-        tag.putFloat("Progress", this.progress);
-        tag.putBoolean("Working", this.working);
         tag.putInt("Temperature", this.temperatureCelsius);
     }
 
@@ -333,8 +301,6 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
         if (tag.contains("LavaTank")) {
             this.lavaTank.readFromNBT(registries, tag.getCompound("LavaTank"));
         }
-        this.progress = tag.getFloat("Progress");
-        this.working = tag.getBoolean("Working");
         this.temperatureCelsius = tag.contains("Temperature")
                 ? tag.getInt("Temperature") : RotaryHeat.AMBIENT_CELSIUS;
     }
@@ -348,7 +314,7 @@ public class BigFurnaceBlockEntity extends RotaryKineticBlockEntity {
                         ? ChatFormatting.GRAY : ChatFormatting.RED));
         tooltip.add(Component.literal(String.format(Locale.ROOT, "Items: %d / %d", this.inputCount(), INPUT_SLOTS))
                 .withStyle(ChatFormatting.DARK_GRAY));
-        if (this.working) {
+        if (this.isWorkingNow()) {
             tooltip.add(Component.translatable("createrotary.goggles.working",
                             Math.round(this.progressPercent() * 100.0F))
                     .withStyle(ChatFormatting.GREEN));
