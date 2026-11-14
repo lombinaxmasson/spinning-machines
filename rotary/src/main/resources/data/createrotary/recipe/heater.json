@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "GCG",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "C": {
+      "item": "create:andesite_casing"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:heater"
+  }
+}

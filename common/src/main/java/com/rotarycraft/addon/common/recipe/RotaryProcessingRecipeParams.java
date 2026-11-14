@@ -26,6 +26,7 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
     protected double speedRadPerSec = -1.0D;
     protected TimeCurve timeCurve = TimeCurve.LINEAR;
     protected double curveFactor = 0.25D;
+    protected int temperatureCelsius = 0;
 
     protected RotaryProcessingRecipeParams() {
         super();
@@ -51,8 +52,11 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
                 TimeCurve.CODEC.optionalFieldOf("rc_curve", TimeCurve.LINEAR)
                         .forGetter(params -> params.timeCurve),
                 Codec.DOUBLE.optionalFieldOf("rc_curve_factor", 0.25D)
-                        .forGetter(params -> params.curveFactor)
-        ).apply(instance, (ingredients, results, duration, heat, torque, speed, curve, curveFactor) -> {
+                        .forGetter(params -> params.curveFactor),
+                Codec.INT.optionalFieldOf("rc_temperature", 0)
+                        .forGetter(params -> params.temperatureCelsius)
+        ).apply(instance, (ingredients, results, duration, heat, torque, speed, curve, curveFactor,
+                           temperature) -> {
             P params = factory.get();
             ingredients.forEach(either -> either.ifRight(params.ingredients::add).ifLeft(params.fluidIngredients::add));
             results.forEach(either -> either.ifRight(params.results::add).ifLeft(params.fluidResults::add));
@@ -62,6 +66,7 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
             params.speedRadPerSec = speed;
             params.timeCurve = curve;
             params.curveFactor = curveFactor;
+            params.temperatureCelsius = temperature;
             return params;
         }));
     }
@@ -84,6 +89,7 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
         ByteBufCodecs.DOUBLE.encode(buffer, this.speedRadPerSec);
         ByteBufCodecs.VAR_INT.encode(buffer, this.timeCurve.ordinal());
         ByteBufCodecs.DOUBLE.encode(buffer, this.curveFactor);
+        ByteBufCodecs.VAR_INT.encode(buffer, this.temperatureCelsius);
     }
 
     @Override
@@ -95,6 +101,7 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
         TimeCurve[] curves = TimeCurve.values();
         this.timeCurve = curve >= 0 && curve < curves.length ? curves[curve] : TimeCurve.LINEAR;
         this.curveFactor = ByteBufCodecs.DOUBLE.decode(buffer);
+        this.temperatureCelsius = ByteBufCodecs.VAR_INT.decode(buffer);
     }
 
     public double requiredTorqueNm(double fallback) {
@@ -103,6 +110,10 @@ public class RotaryProcessingRecipeParams extends ProcessingRecipeParams {
 
     public double requiredSpeedRadPerSec(double fallback) {
         return this.speedRadPerSec > 0.0D ? this.speedRadPerSec : fallback;
+    }
+
+    public int temperatureCelsius() {
+        return this.temperatureCelsius;
     }
 
     public TimeCurve timeCurve() {

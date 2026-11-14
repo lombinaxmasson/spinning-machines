@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "level=0": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=1": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=2": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=3": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=4": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=5": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=6": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=7": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=8": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=9": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=10": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=11": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=12": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=13": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=14": { "model": "createrotary:block/liquid_nitrogen" },
+    "level=15": { "model": "createrotary:block/liquid_nitrogen" }
+  }
+}

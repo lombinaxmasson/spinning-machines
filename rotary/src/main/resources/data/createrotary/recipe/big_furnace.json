@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SBS",
+    "BPB",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "P": {
+      "item": "create:mechanical_press"
+    }
+  },
+  "result": {
+    "id": "createrotary:big_furnace"
+  }
+}

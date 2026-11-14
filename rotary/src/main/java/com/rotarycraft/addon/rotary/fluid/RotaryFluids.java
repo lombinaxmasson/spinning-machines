@@ -61,6 +61,21 @@ public final class RotaryFluids {
     public static final DeferredHolder<Item, BucketItem> JET_FUEL_BUCKET = FLUID_ITEMS.register("jet_fuel_bucket",
             () -> new BucketItem(JET_FUEL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final DeferredHolder<FluidType, FluidType> LIQUID_NITROGEN_TYPE = FLUID_TYPES.register("liquid_nitrogen",
+            () -> new DescribedFluidType("fluid_type.createrotary.liquid_nitrogen", 800, 200));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> LIQUID_NITROGEN =
+            FLUIDS.register("liquid_nitrogen", () -> new BaseFlowingFluid.Source(liquidNitrogenProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_LIQUID_NITROGEN =
+            FLUIDS.register("flowing_liquid_nitrogen",
+                    () -> new BaseFlowingFluid.Flowing(liquidNitrogenProperties()));
+    public static final DeferredHolder<Block, LiquidBlock> LIQUID_NITROGEN_BLOCK =
+            FLUID_BLOCKS.register("liquid_nitrogen",
+                    () -> new LiquidBlock(LIQUID_NITROGEN.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
+    public static final DeferredHolder<Item, BucketItem> LIQUID_NITROGEN_BUCKET =
+            FLUID_ITEMS.register("liquid_nitrogen_bucket",
+                    () -> new BucketItem(LIQUID_NITROGEN.get(),
+                            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
     private RotaryFluids() {
     }
 
@@ -91,6 +106,15 @@ public final class RotaryFluids {
                 .tickRate(8);
     }
 
+    private static BaseFlowingFluid.Properties liquidNitrogenProperties() {
+        return new BaseFlowingFluid.Properties(LIQUID_NITROGEN_TYPE, LIQUID_NITROGEN, FLOWING_LIQUID_NITROGEN)
+                .block(LIQUID_NITROGEN_BLOCK)
+                .bucket(LIQUID_NITROGEN_BUCKET)
+                .slopeFindDistance(1)
+                .levelDecreasePerBlock(4)
+                .tickRate(5);
+    }
+
     public static void register(IEventBus modBus) {
         FLUID_TYPES.register(modBus);
         FLUIDS.register(modBus);
@@ -103,10 +127,14 @@ public final class RotaryFluids {
         private final String descriptionId;
 
         private DescribedFluidType(String descriptionId) {
+            this(descriptionId, 900, 1400);
+        }
+
+        private DescribedFluidType(String descriptionId, int density, int viscosity) {
             super(FluidType.Properties.create()
                     .descriptionId(descriptionId)
-                    .density(900)
-                    .viscosity(1400)
+                    .density(density)
+                    .viscosity(viscosity)
                     .canConvertToSource(false));
             this.descriptionId = descriptionId;
         }

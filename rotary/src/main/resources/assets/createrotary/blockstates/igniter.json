@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createrotary:block/igniter"
+    },
+    "facing=east": {
+      "model": "createrotary:block/igniter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrotary:block/igniter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrotary:block/igniter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/igniter",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/igniter",
+      "x": 90
+    }
+  }
+}

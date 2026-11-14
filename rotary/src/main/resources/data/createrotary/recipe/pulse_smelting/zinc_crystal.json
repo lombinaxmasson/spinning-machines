@@ -1,0 +1,29 @@
+{
+  "type": "createrotary:pulse_smelting",
+  "ingredients": [
+    {
+      "item": "createrotary:zinc_crystal"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "createrotary:jet_fuel",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "create:zinc_ingot",
+      "count": 2
+    }
+  ],
+  "processing_time": 100,
+  "rc_temperature": 1000,
+  "rc_torque": 1,
+  "rc_speed": 131072,
+  "rc_curve": "fixed"
+}

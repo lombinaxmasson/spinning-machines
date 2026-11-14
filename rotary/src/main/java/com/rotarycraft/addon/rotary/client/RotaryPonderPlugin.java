@@ -3,6 +3,7 @@ package com.rotarycraft.addon.rotary.client;
 import com.rotarycraft.addon.common.machine.MachineDefinition;
 import com.rotarycraft.addon.rotary.RotaryAddon;
 import com.rotarycraft.addon.rotary.engine.RotaryEngines;
+import com.rotarycraft.addon.rotary.heat.RotaryHeatSources;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.rotarycraft.addon.rotary.power.RotaryPower;
 import com.rotarycraft.addon.rotary.transmission.RotaryTransmissions;
@@ -49,8 +50,28 @@ public class RotaryPonderPlugin implements PonderPlugin {
         addSimple(helper, "fe_generator", RotaryPower.FE_GENERATOR.get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.UP), 16.0F, "DC Generator");
 
+        addThermal(helper, "heater", RotaryHeatSources.HEATER.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 1.0F, "Heater",
+                "Burns solid fuel while powered and heats every adjacent block");
+        addThermal(helper, "friction_heater", RotaryHeatSources.FRICTION_HEATER.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 64.0F, "Friction Heater",
+                "Turns rotation directly into heat: the faster it spins, the hotter it gets");
+        addThermal(helper, "igniter", RotaryHeatSources.IGNITER.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 64.0F, "Igniter",
+                "Burns fuel into heat and sets nearby flammable blocks and entities on fire");
+        addThermal(helper, "big_furnace", RotaryMachines.BIG_FURNACE.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 1.0F, "Big Furnace",
+                "Smelts its 18 input slots in bulk; heat it with adjacent heat sources or its lava tank");
+
         ResourceLocation gasEngine = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, "gas_engine");
         helper.addStoryBoard(gasEngine, "gas_engine", RotaryPonderScenes::gasEngine);
+    }
+
+    private static void addThermal(PonderSceneRegistrationHelper<ResourceLocation> helper, String path,
+                                   BlockState state, float rpm, String title, String note) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, path);
+        helper.addStoryBoard(id, path,
+                (builder, util) -> RotaryPonderScenes.thermal(builder, util, id, title, state, rpm, note));
     }
 
     private static void addSimple(PonderSceneRegistrationHelper<ResourceLocation> helper, String path,

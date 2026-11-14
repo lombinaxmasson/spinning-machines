@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SBS",
+    "BFB",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:mechanical_pump"
+    }
+  },
+  "result": {
+    "id": "createrotary:pulse_furnace"
+  }
+}

@@ -28,6 +28,9 @@ public final class RotaryMachines {
     public static final RotaryRecipeType PURIFYING = REGISTRY.recipeType("purifying", 1, 2, 1, 0);
     public static final RotaryRecipeType CRYSTALLIZING = REGISTRY.recipeType("crystallizing", 1, 2, 0, 0);
     public static final RotaryRecipeType COMPACTING = REGISTRY.recipeType("compacting", 1, 2, 0, 0);
+    public static final RotaryRecipeType PULSE_SMELTING = REGISTRY.recipeType("pulse_smelting", 1, 2, 2, 0);
+    public static final RotaryRecipeType REFRIGERATING = REGISTRY.recipeType("refrigerating", 1, 1, 0, 1);
+    public static final RotaryRecipeType BLASTING = REGISTRY.recipeType("blasting", 12, 3, 0, 0);
 
     public static final MachineDefinition GRINDER = REGISTRY.machine("grinder")
             .profile(RotaryProfiles.GRINDER)
@@ -82,6 +85,31 @@ public final class RotaryMachines {
             .tanks(0, 0)
             .build();
 
+    public static final MachineDefinition PULSE_FURNACE = REGISTRY.machine("pulse_furnace")
+            .profile(RotaryProfiles.PULSE_FURNACE)
+            .recipe(PULSE_SMELTING)
+            .items(1, 2)
+            .tanks(4000, 0)
+            .inputFluid(stack -> stack.getFluid().isSame(Fluids.WATER))
+            .extraInputTank(2000, stack -> stack.getFluid().isSame(RotaryFluids.JET_FUEL.get()))
+            .duration(100)
+            .build();
+    public static final MachineDefinition BLAST_FURNACE = REGISTRY.machine("blast_furnace")
+            .profile(RotaryProfiles.BLAST_FURNACE)
+            .recipe(BLASTING)
+            .items(12, 3)
+            .tanks(0, 0)
+            .heatOnly()
+            .duration(225)
+            .build();
+    public static final MachineDefinition REFRIGERATOR = REGISTRY.machine("refrigerator")
+            .profile(RotaryProfiles.REFRIGERATOR)
+            .recipe(REFRIGERATING)
+            .items(1, 1)
+            .tanks(0, 4000)
+            .duration(100)
+            .build();
+
     private static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(Registries.BLOCK, RotaryAddon.MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
@@ -98,7 +126,21 @@ public final class RotaryMachines {
                     .of(GasEngineBlockEntity::new, GAS_ENGINE.get())
                     .build(null));
 
+    public static final DeferredHolder<Block, BigFurnaceBlock> BIG_FURNACE = BLOCKS.register("big_furnace",
+            () -> new BigFurnaceBlock(machineProperties(), RotaryMachines::bigFurnaceType));
+    public static final DeferredHolder<Item, BlockItem> BIG_FURNACE_ITEM = ITEMS.register("big_furnace",
+            () -> new BlockItem(BIG_FURNACE.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BigFurnaceBlockEntity>> BIG_FURNACE_BE =
+            BLOCK_ENTITIES.register("big_furnace", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new BigFurnaceBlockEntity(RotaryMachines.bigFurnaceType(), pos, state),
+                            BIG_FURNACE.get())
+                    .build(null));
+
     private RotaryMachines() {
+    }
+
+    private static BlockEntityType<? extends BigFurnaceBlockEntity> bigFurnaceType() {
+        return BIG_FURNACE_BE.get();
     }
 
     private static BlockBehaviour.Properties machineProperties() {

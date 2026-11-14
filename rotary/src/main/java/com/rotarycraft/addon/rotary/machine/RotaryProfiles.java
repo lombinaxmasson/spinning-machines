@@ -17,6 +17,13 @@ public final class RotaryProfiles {
     public static final RotaryProfile PURIFIER = new RotaryProfile("Purifier", 1.0D, 8192.0D);
     public static final RotaryProfile CRYSTALLIZER = new RotaryProfile("Crystallizer", 1.0D, 1024.0D);
     public static final RotaryProfile COMPACTOR = new RotaryProfile("Compactor", 4096.0D, 1.0D);
+    public static final RotaryProfile HEATER = new RotaryProfile("Heater", 16.0D, 1.0D);
+    public static final RotaryProfile FRICTION_HEATER = new RotaryProfile("Friction Heater", 32.0D, 1.0D);
+    public static final RotaryProfile IGNITER = new RotaryProfile("Igniter", 1.0D, 1024.0D);
+    public static final RotaryProfile PULSE_FURNACE = new RotaryProfile("Pulse Furnace", 1.0D, 131072.0D);
+    public static final RotaryProfile BIG_FURNACE = new RotaryProfile("Big Furnace", 2048.0D, 1.0D);
+    public static final RotaryProfile BLAST_FURNACE = new RotaryProfile("Blast Furnace", 0.0D, 1.0D);
+    public static final RotaryProfile REFRIGERATOR = new RotaryProfile("Refrigerator", 2048.0D, 1.0D);
     public static final RotaryProfile FE_MOTOR = new RotaryProfile("DC Electric Motor", 4.0D, 256.0D);
     public static final RotaryProfile FE_GENERATOR = new RotaryProfile("DC Generator", 4.0D, 256.0D);
 

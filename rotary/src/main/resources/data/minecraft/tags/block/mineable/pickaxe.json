@@ -17,6 +17,13 @@
     "createrotary:extractor",
     "createrotary:purifier",
     "createrotary:crystallizer",
-    "createrotary:compactor"
+    "createrotary:compactor",
+    "createrotary:heater",
+    "createrotary:friction_heater",
+    "createrotary:igniter",
+    "createrotary:pulse_furnace",
+    "createrotary:big_furnace",
+    "createrotary:blast_furnace",
+    "createrotary:refrigerator"
   ]
 }

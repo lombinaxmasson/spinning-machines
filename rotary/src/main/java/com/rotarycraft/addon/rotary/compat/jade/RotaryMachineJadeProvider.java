@@ -1,9 +1,12 @@
 package com.rotarycraft.addon.rotary.compat.jade;
 
+import com.rotarycraft.addon.common.heat.RotaryHeat;
 import com.rotarycraft.addon.common.machine.RotaryProcessingBlockEntity;
 import com.rotarycraft.addon.rotary.RotaryAddon;
 import com.rotarycraft.addon.rotary.engine.RotaryFuelEngineBlockEntity;
 import com.rotarycraft.addon.rotary.engine.RotaryWindEngineBlockEntity;
+import com.rotarycraft.addon.rotary.heat.RotaryHeatSourceBlockEntity;
+import com.rotarycraft.addon.rotary.machine.BigFurnaceBlockEntity;
 import com.rotarycraft.addon.rotary.machine.GasEngineBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeGeneratorBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeMotorBlockEntity;
@@ -33,13 +36,26 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         if (accessor.getBlockEntity() instanceof RotaryProcessingBlockEntity machine) {
-            tooltip.add(Component.translatable("createrotary.goggles.requirement",
-                            number(machine.requiredTorqueNm()), number(machine.requiredRpm()))
-                    .withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("createrotary.goggles.actual",
-                            number(machine.networkTorqueNm()),
-                            number(Math.abs(machine.getTheoreticalSpeed())))
-                    .withStyle(ChatFormatting.DARK_GRAY));
+            if (!machine.isHeatOnly()) {
+                tooltip.add(Component.translatable("createrotary.goggles.requirement",
+                                number(machine.requiredTorqueNm()), number(machine.requiredRpm()))
+                        .withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("createrotary.goggles.actual",
+                                number(machine.networkTorqueNm()),
+                                number(Math.abs(machine.getTheoreticalSpeed())))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+
+            int requiredTemperature = machine.requiredTemperatureCelsius();
+            if (requiredTemperature > 0) {
+                tooltip.add(Component.translatable("createrotary.goggles.temperature",
+                                machine.temperatureCelsius(), requiredTemperature)
+                        .withStyle(machine.hasEnoughTemperatureNow() ? ChatFormatting.GRAY : ChatFormatting.RED));
+            } else if (machine.temperatureCelsius() > RotaryHeat.AMBIENT_CELSIUS) {
+                tooltip.add(Component.translatable("createrotary.goggles.temperature_only",
+                                machine.temperatureCelsius())
+                        .withStyle(ChatFormatting.GRAY));
+            }
 
             if (!machine.hasRecipeNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.no_recipe")
@@ -49,6 +65,9 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
                         .withStyle(ChatFormatting.RED));
             } else if (!machine.hasHeatNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.needs_heat")
+                        .withStyle(ChatFormatting.RED));
+            } else if (!machine.hasEnoughTemperatureNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.needs_temperature", requiredTemperature)
                         .withStyle(ChatFormatting.RED));
             } else if (!machine.hasTorqueHeadroomNow()) {
                 tooltip.add(Component.translatable("createrotary.goggles.low_torque")
@@ -64,6 +83,28 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
 
             addTank(tooltip, "createrotary.goggles.input_tank", machine.inputTank());
             addTank(tooltip, "createrotary.goggles.output_tank", machine.outputTank());
+        } else if (accessor.getBlockEntity() instanceof RotaryHeatSourceBlockEntity source) {
+            tooltip.add(Component.translatable("createrotary.goggles.temperature_only",
+                            source.temperatureCelsius())
+                    .withStyle(source.temperatureCelsius() >= RotaryHeat.HEATED_CELSIUS
+                            ? ChatFormatting.RED : ChatFormatting.GRAY));
+        } else if (accessor.getBlockEntity() instanceof BigFurnaceBlockEntity furnace) {
+            tooltip.add(Component.translatable("createrotary.goggles.temperature",
+                            furnace.temperatureCelsius(), BigFurnaceBlockEntity.SMELT_TEMPERATURE)
+                    .withStyle(furnace.temperatureCelsius() >= BigFurnaceBlockEntity.SMELT_TEMPERATURE
+                            ? ChatFormatting.GRAY : ChatFormatting.RED));
+            tooltip.add(Component.literal("Items: " + furnace.inputCount() + " / "
+                            + BigFurnaceBlockEntity.INPUT_SLOTS)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+            if (furnace.isWorkingNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.working",
+                                Math.round(furnace.progressPercent() * 100.0F))
+                        .withStyle(ChatFormatting.GREEN));
+            } else if (furnace.isOutputBlocked()) {
+                tooltip.add(Component.translatable("createrotary.goggles.output_full")
+                        .withStyle(ChatFormatting.GOLD));
+            }
+            addTank(tooltip, "createrotary.goggles.input_tank", furnace.lavaTank());
         } else if (accessor.getBlockEntity() instanceof GasEngineBlockEntity engine) {
             tooltip.add(Component.translatable("createrotary.goggles.engine",
                             Component.translatable("createrotary.gas_engine."

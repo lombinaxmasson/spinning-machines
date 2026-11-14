@@ -1,0 +1,24 @@
+{
+  "type": "createrotary:blasting",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:coal"
+    },
+    {
+      "item": "minecraft:sand"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:hsla_steel_ingot"
+    }
+  ],
+  "processing_time": 225,
+  "rc_temperature": 600,
+  "rc_torque": 1,
+  "rc_speed": 1,
+  "rc_curve": "linear"
+}

@@ -19,21 +19,38 @@ public class RotaryProcessingRecipe extends ProcessingRecipe<RotaryRecipeInput, 
 
     @Override
     public boolean matches(RotaryRecipeInput input, Level level) {
-        if (input.isEmpty() || this.ingredients.size() > input.size()) {
-            return false;
+        return !input.isEmpty() && this.matchItemSlots(input) != null && this.matchesFluids(input);
+    }
+
+    public int[] matchItemSlots(RotaryRecipeInput input) {
+        int[] remaining = new int[input.size()];
+        for (int slot = 0; slot < input.size(); slot++) {
+            remaining[slot] = input.getItem(slot).getCount();
         }
+        int[] matched = new int[this.ingredients.size()];
         for (int i = 0; i < this.ingredients.size(); i++) {
-            if (!this.ingredients.get(i).test(input.getItem(i))) {
-                return false;
+            matched[i] = -1;
+            for (int slot = 0; slot < input.size(); slot++) {
+                if (remaining[slot] > 0 && this.ingredients.get(i).test(input.getItem(slot))) {
+                    matched[i] = slot;
+                    remaining[slot]--;
+                    break;
+                }
+            }
+            if (matched[i] < 0) {
+                return null;
             }
         }
+        return matched;
+    }
 
+    public boolean matchesFluids(RotaryRecipeInput input) {
         List<FluidStack> available = new ArrayList<>(input.fluids());
         for (SizedFluidIngredient ingredient : this.fluidIngredients) {
             boolean matched = false;
             for (int i = 0; i < available.size(); i++) {
                 FluidStack stack = available.get(i);
-                if (!ingredient.test(stack)) {
+                if (!ingredient.test(stack) || stack.getAmount() < ingredient.amount()) {
                     continue;
                 }
                 stack.shrink(ingredient.amount());
@@ -86,6 +103,10 @@ public class RotaryProcessingRecipe extends ProcessingRecipe<RotaryRecipeInput, 
 
     public double requiredSpeedRadPerSec(double fallback) {
         return this.params.requiredSpeedRadPerSec(fallback);
+    }
+
+    public int requiredTemperatureCelsius() {
+        return this.params.temperatureCelsius();
     }
 
     public TimeCurve timeCurve() {

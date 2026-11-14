@@ -26,6 +26,10 @@ public final class RotaryPonderScenes {
     }
 
     public static void processing(SceneBuilder builder, SceneBuildingUtil util, MachineDefinition machine) {
+        if (machine.spec().noShaft()) {
+            heatOnly(builder, util, machine);
+            return;
+        }
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title(machine.id().getPath(), machine.spec().profile().name());
         scene.configureBasePlate(0, 0, 5);
@@ -119,6 +123,94 @@ public final class RotaryPonderScenes {
                 .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
                 .placeNearTarget();
         scene.idle(70);
+        scene.markAsFinished();
+    }
+
+    private static void heatOnly(SceneBuilder builder, SceneBuildingUtil util, MachineDefinition machine) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title(machine.id().getPath(), machine.spec().profile().name());
+        scene.configureBasePlate(0, 0, 5);
+
+        Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
+        scene.world().setBlocks(floor, Blocks.SMOOTH_STONE.defaultBlockState(), false);
+        scene.world().showSection(floor, Direction.DOWN);
+        scene.idle(5);
+
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        BlockPos heatPos = machinePos.north();
+        scene.world().setBlock(machinePos, machine.block().get().defaultBlockState()
+                .setValue(DirectionalKineticBlock.FACING, Direction.SOUTH), false);
+        scene.world().setBlock(heatPos, AllBlocks.BLAZE_BURNER.getDefaultState(), false);
+        scene.world().showSection(util.select().position(heatPos), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+        scene.idle(10);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text("This machine has no shaft: an adjacent heat source supplies its temperature")
+                .pointAt(util.vector().blockSurface(heatPos, Direction.UP))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text("Use the goggles to compare the current temperature with the recipe requirement")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.WEST))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(70)
+                .text("Any side can carry items")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
+                .placeNearTarget();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
+    public static void thermal(SceneBuilder builder, SceneBuildingUtil util, ResourceLocation id, String title,
+                               BlockState state, float rpm, String sourceNote) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title(id.getPath(), title);
+        scene.configureBasePlate(0, 0, 5);
+
+        Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
+        scene.world().setBlocks(floor, Blocks.SMOOTH_STONE.defaultBlockState(), false);
+        scene.world().showSection(floor, Direction.DOWN);
+        scene.idle(5);
+
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        BlockPos shaftPos = machinePos.above();
+        scene.world().setBlock(machinePos, state, false);
+        scene.world().setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
+                .setValue(ShaftBlock.AXIS, Direction.Axis.Y), false);
+        scene.world().showSection(util.select().position(shaftPos), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+        scene.idle(10);
+        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), rpm);
+        scene.effects().rotationDirectionIndicator(shaftPos);
+        scene.idle(30);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text(sourceNote)
+                .pointAt(util.vector().blockSurface(machinePos, Direction.NORTH))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text("Temperature is shared with adjacent machines and mapped to Create heat levels")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.WEST))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(70)
+                .text("The goggles show the current temperature and the recipe requirement")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
+                .placeNearTarget();
+        scene.idle(80);
         scene.markAsFinished();
     }
 

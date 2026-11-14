@@ -94,6 +94,8 @@ public final class MachineRegistry {
         private int outputTankCapacity;
         private int defaultDurationTicks = 160;
         private Predicate<FluidStack> inputFluidFilter = stack -> true;
+        private final List<MachineSpec.TankSpec> extraInputTanks = new ArrayList<>();
+        private boolean noShaft;
         private BlockBehaviour.Properties properties =
                 BlockBehaviour.Properties.of().strength(3.0F).noOcclusion();
 
@@ -129,6 +131,16 @@ public final class MachineRegistry {
             return this;
         }
 
+        public MachineBuilder extraInputTank(int capacity, Predicate<FluidStack> filter) {
+            this.extraInputTanks.add(new MachineSpec.TankSpec(capacity, filter));
+            return this;
+        }
+
+        public MachineBuilder heatOnly() {
+            this.noShaft = true;
+            return this;
+        }
+
         public MachineBuilder duration(int defaultDurationTicks) {
             this.defaultDurationTicks = defaultDurationTicks;
             return this;
@@ -149,15 +161,18 @@ public final class MachineRegistry {
             }
 
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.registry.modId, this.name);
+            List<MachineSpec.TankSpec> inputTanks = new ArrayList<>();
+            inputTanks.add(new MachineSpec.TankSpec(this.inputTankCapacity, this.inputFluidFilter));
+            inputTanks.addAll(this.extraInputTanks);
             MachineSpec spec = new MachineSpec(id, this.profile, this.recipeType,
-                    this.inputSlots, this.outputSlots, this.inputTankCapacity, this.outputTankCapacity,
-                    this.defaultDurationTicks, this.inputFluidFilter);
+                    this.inputSlots, this.outputSlots, inputTanks, this.outputTankCapacity,
+                    this.defaultDurationTicks, this.noShaft);
 
             DeferredHolder<BlockEntityType<?>, BlockEntityType<RotaryProcessingBlockEntity>>[] typeRef =
                     new DeferredHolder[1];
 
             DeferredHolder<Block, RotaryProcessingBlock> block = this.registry.blocks.register(this.name,
-                    () -> new RotaryProcessingBlock(this.properties, () -> typeRef[0].get()));
+                    () -> new RotaryProcessingBlock(this.properties, this.noShaft, () -> typeRef[0].get()));
             DeferredHolder<Item, BlockItem> item = this.registry.items.register(this.name,
                     () -> new BlockItem(block.get(), new Item.Properties()));
             typeRef[0] = this.registry.blockEntities.register(this.name,

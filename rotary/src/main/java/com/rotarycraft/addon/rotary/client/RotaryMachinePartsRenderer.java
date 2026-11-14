@@ -2,8 +2,9 @@ package com.rotarycraft.addon.rotary.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.rotarycraft.addon.common.machine.RotaryProcessingBlockEntity;
+import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
 import com.rotarycraft.addon.rotary.RotaryAddon;
+import com.rotarycraft.addon.rotary.heat.RotaryHeatSources;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import java.util.HashMap;
@@ -20,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
-public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryProcessingBlockEntity> {
+public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryKineticBlockEntity> {
 
     public record Part(ModelResourceLocation model, float pivotX, float pivotY, float pivotZ,
                        Direction.Axis axis, float ratio) {
@@ -39,7 +40,11 @@ public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryPro
     public static final List<Part> CRYSTALLIZER_PARTS = List.of(
             part("block/redrawn/crystallizer/crystallizer_drive", 8.0F, 8.0F, 8.0F, Direction.Axis.Z, -1.0F));
 
-    private static final List<List<Part>> ALL_PARTS = List.of(GRINDER_PARTS, CENTRIFUGE_PARTS, CRYSTALLIZER_PARTS);
+    public static final List<Part> FRICTION_HEATER_PARTS = List.of(
+            part("block/redrawn/friction/friction_heater_rotor", 8.0F, 8.0F, 8.0F, Direction.Axis.Z, -1.0F));
+
+    private static final List<List<Part>> ALL_PARTS = List.of(GRINDER_PARTS, CENTRIFUGE_PARTS,
+            CRYSTALLIZER_PARTS, FRICTION_HEATER_PARTS);
 
     private final List<Part> parts;
 
@@ -77,10 +82,12 @@ public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryPro
                 context -> new RotaryMachinePartsRenderer(context, CENTRIFUGE_PARTS));
         event.registerBlockEntityRenderer(RotaryMachines.CRYSTALLIZER.blockEntity().get(),
                 context -> new RotaryMachinePartsRenderer(context, CRYSTALLIZER_PARTS));
+        event.registerBlockEntityRenderer(RotaryHeatSources.FRICTION_HEATER_BE.get(),
+                context -> new RotaryMachinePartsRenderer(context, FRICTION_HEATER_PARTS));
     }
 
     @Override
-    public void render(RotaryProcessingBlockEntity be, float partialTick, PoseStack poseStack,
+    public void render(RotaryKineticBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         if (this.parts.isEmpty()) {
             return;

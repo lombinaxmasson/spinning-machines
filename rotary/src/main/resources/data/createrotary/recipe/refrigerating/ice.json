@@ -1,0 +1,22 @@
+{
+  "type": "createrotary:refrigerating",
+  "ingredients": [
+    {
+      "item": "minecraft:ice"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:dry_ice",
+      "chance": 0.25
+    },
+    {
+      "id": "createrotary:liquid_nitrogen",
+      "amount": 1000
+    }
+  ],
+  "processing_time": 100,
+  "rc_torque": 2048,
+  "rc_speed": 1,
+  "rc_curve": "linear"
+}
