@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createrotary:block/redrawn/distiller/distiller"
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/distiller/distiller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/distiller/distiller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrotary:block/redrawn/distiller/distiller",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/distiller/distiller",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/distiller/distiller",
+      "x": 90
+    }
+  }
+}

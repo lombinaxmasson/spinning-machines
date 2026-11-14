@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "level=0": { "model": "createrotary:block/biofuel" },
+    "level=1": { "model": "createrotary:block/biofuel" },
+    "level=2": { "model": "createrotary:block/biofuel" },
+    "level=3": { "model": "createrotary:block/biofuel" },
+    "level=4": { "model": "createrotary:block/biofuel" },
+    "level=5": { "model": "createrotary:block/biofuel" },
+    "level=6": { "model": "createrotary:block/biofuel" },
+    "level=7": { "model": "createrotary:block/biofuel" },
+    "level=8": { "model": "createrotary:block/biofuel" },
+    "level=9": { "model": "createrotary:block/biofuel" },
+    "level=10": { "model": "createrotary:block/biofuel" },
+    "level=11": { "model": "createrotary:block/biofuel" },
+    "level=12": { "model": "createrotary:block/biofuel" },
+    "level=13": { "model": "createrotary:block/biofuel" },
+    "level=14": { "model": "createrotary:block/biofuel" },
+    "level=15": { "model": "createrotary:block/biofuel" }
+  }
+}

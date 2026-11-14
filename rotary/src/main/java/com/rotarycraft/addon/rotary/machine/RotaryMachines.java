@@ -24,6 +24,7 @@ public final class RotaryMachines {
     public static final RotaryRecipeType FERMENTING = REGISTRY.recipeType("fermenting", 1, 0, 0, 1);
     public static final RotaryRecipeType CENTRIFUGING = REGISTRY.recipeType("centrifuging", 1, 3, 0, 1);
     public static final RotaryRecipeType FRACTIONATING = REGISTRY.recipeType("fractionating", 1, 0, 1, 1);
+    public static final RotaryRecipeType DISTILLING = REGISTRY.recipeType("distilling", 0, 0, 1, 1);
     public static final RotaryRecipeType EXTRACTING = REGISTRY.recipeType("extracting", 1, 2, 1, 0);
     public static final RotaryRecipeType PURIFYING = REGISTRY.recipeType("purifying", 1, 2, 1, 0);
     public static final RotaryRecipeType CRYSTALLIZING = REGISTRY.recipeType("crystallizing", 1, 2, 0, 0);
@@ -56,6 +57,14 @@ public final class RotaryMachines {
             .items(1, 0)
             .tanks(8000, 8000)
             .inputFluid(stack -> stack.getFluid().isSame(RotaryFluids.ETHANOL.get()))
+            .build();
+    public static final MachineDefinition DISTILLER = REGISTRY.machine("distiller")
+            .profile(RotaryProfiles.DISTILLER)
+            .recipe(DISTILLING)
+            .items(0, 0)
+            .tanks(8000, 8000)
+            .inputFluid(stack -> stack.getFluid().isSame(RotaryFluids.BIOFUEL.get()))
+            .duration(160)
             .build();
 
     public static final MachineDefinition EXTRACTOR = REGISTRY.machine("extractor")
@@ -136,11 +145,39 @@ public final class RotaryMachines {
                             BIG_FURNACE.get())
                     .build(null));
 
+    public static final DeferredHolder<Block, ObsidianBlock> OBSIDIAN = BLOCKS.register("obsidian",
+            () -> new ObsidianBlock(machineProperties(), RotaryMachines::obsidianType));
+    public static final DeferredHolder<Item, BlockItem> OBSIDIAN_ITEM = ITEMS.register("obsidian",
+            () -> new BlockItem(OBSIDIAN.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ObsidianBlockEntity>> OBSIDIAN_BE =
+            BLOCK_ENTITIES.register("obsidian", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new ObsidianBlockEntity(RotaryMachines.obsidianType(), pos, state),
+                            OBSIDIAN.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, LavaMakerBlock> LAVA_MAKER = BLOCKS.register("lava_maker",
+            () -> new LavaMakerBlock(machineProperties(), RotaryMachines::lavaMakerType));
+    public static final DeferredHolder<Item, BlockItem> LAVA_MAKER_ITEM = ITEMS.register("lava_maker",
+            () -> new BlockItem(LAVA_MAKER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LavaMakerBlockEntity>> LAVA_MAKER_BE =
+            BLOCK_ENTITIES.register("lava_maker", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new LavaMakerBlockEntity(RotaryMachines.lavaMakerType(), pos, state),
+                            LAVA_MAKER.get())
+                    .build(null));
+
     private RotaryMachines() {
     }
 
     private static BlockEntityType<? extends BigFurnaceBlockEntity> bigFurnaceType() {
         return BIG_FURNACE_BE.get();
+    }
+
+    private static BlockEntityType<? extends ObsidianBlockEntity> obsidianType() {
+        return OBSIDIAN_BE.get();
+    }
+
+    private static BlockEntityType<? extends LavaMakerBlockEntity> lavaMakerType() {
+        return LAVA_MAKER_BE.get();
     }
 
     private static BlockBehaviour.Properties machineProperties() {

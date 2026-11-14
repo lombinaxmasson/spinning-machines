@@ -200,5 +200,19 @@
   "emi.category.createrotary.pulse_smelting": "Pulse Smelting",
   "emi.category.createrotary.refrigerating": "Refrigerating",
   "emi.category.createrotary.blasting": "Blasting",
-  "createrotary.emi.temperature": "Min temperature: %1$s °C"
+  "createrotary.emi.temperature": "Min temperature: %1$s °C",
+  "block.createrotary.distiller": "Distiller",
+  "block.createrotary.obsidian": "Obsidian Machine",
+  "block.createrotary.lava_maker": "Lava Maker",
+  "item.createrotary.biofuel_bucket": "Biofuel Bucket",
+  "fluid_type.createrotary.biofuel": "Biofuel",
+  "tag.fluid.c.biofuel": "Biofuel",
+  "tag.item.c.buckets.biofuel": "Biofuel Buckets",
+  "createrotary.goggles.obsidian_temperature": "Temperature: %1$s °C (obsidian %2$s-%3$s °C)",
+  "createrotary.goggles.lava_maker_progress": "Melts at %1$s °C: %2$s / %3$s J",
+  "createrotary.goggles.lava_maker_energy": "Melting: %1$s kJ",
+  "emi.category.createrotary.distilling": "Distilling",
+  "createrotary.ponder.distiller.header": "Refining Biofuel",
+  "createrotary.ponder.obsidian.header": "Making Obsidian",
+  "createrotary.ponder.lava_maker.header": "Melting Rock into Lava"
 }

@@ -1,0 +1,21 @@
+{
+  "type": "createrotary:distilling",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "createrotary:biofuel",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:ethanol",
+      "amount": 1000
+    }
+  ],
+  "processing_time": 160,
+  "rc_torque": 512,
+  "rc_speed": 256,
+  "rc_temperature": 200,
+  "rc_curve": "linear"
+}

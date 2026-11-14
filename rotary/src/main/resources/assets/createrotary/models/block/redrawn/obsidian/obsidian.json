@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/obsidian/obsidian.obj",
+  "textures": {
+    "copper_underside": "create:block/copper_underside",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "zinc_block": "create:block/zinc_block",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "particle": "create:block/copper_underside"
+  }
+}

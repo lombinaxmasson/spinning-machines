@@ -214,6 +214,52 @@ public final class RotaryPonderScenes {
         scene.markAsFinished();
     }
 
+    public static void fluid(SceneBuilder builder, SceneBuildingUtil util, ResourceLocation id, String title,
+                             BlockState state, float rpm, String note) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title(id.getPath(), title);
+        scene.configureBasePlate(0, 0, 5);
+
+        Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
+        scene.world().setBlocks(floor, Blocks.SMOOTH_STONE.defaultBlockState(), false);
+        scene.world().showSection(floor, Direction.DOWN);
+        scene.idle(5);
+
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        BlockPos shaftPos = machinePos.above();
+        scene.world().setBlock(machinePos, state, false);
+        scene.world().setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
+                .setValue(ShaftBlock.AXIS, Direction.Axis.Y), false);
+        scene.world().showSection(util.select().position(shaftPos), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+        scene.idle(10);
+        scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), rpm);
+        scene.effects().rotationDirectionIndicator(shaftPos);
+        scene.idle(30);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text(note)
+                .pointAt(util.vector().blockSurface(machinePos, Direction.NORTH))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(80)
+                .attachKeyFrame()
+                .text("Fluids enter and leave through any side except the shaft")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.WEST))
+                .placeNearTarget();
+        scene.idle(90);
+
+        scene.overlay().showText(70)
+                .text("The goggles show temperature, fluids and progress")
+                .pointAt(util.vector().blockSurface(machinePos, Direction.EAST))
+                .placeNearTarget();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
     public static void gasEngine(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("gas_engine", "Gas Engine");

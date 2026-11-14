@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SFS",
+    "ICI",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:obsidian"
+  }
+}

@@ -39,6 +39,17 @@ public final class RotaryFluids {
     public static final DeferredHolder<Item, BucketItem> LUBRICANT_BUCKET = FLUID_ITEMS.register("lubricant_bucket",
             () -> new BucketItem(LUBRICANT.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final DeferredHolder<FluidType, FluidType> BIOFUEL_TYPE = FLUID_TYPES.register("biofuel",
+            () -> new DescribedFluidType("fluid_type.createrotary.biofuel", 950, 1300));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> BIOFUEL = FLUIDS.register("biofuel",
+            () -> new BaseFlowingFluid.Source(biofuelProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_BIOFUEL =
+            FLUIDS.register("flowing_biofuel", () -> new BaseFlowingFluid.Flowing(biofuelProperties()));
+    public static final DeferredHolder<Block, LiquidBlock> BIOFUEL_BLOCK = FLUID_BLOCKS.register("biofuel",
+            () -> new LiquidBlock(BIOFUEL.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
+    public static final DeferredHolder<Item, BucketItem> BIOFUEL_BUCKET = FLUID_ITEMS.register("biofuel_bucket",
+            () -> new BucketItem(BIOFUEL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
     public static final DeferredHolder<FluidType, FluidType> ETHANOL_TYPE = FLUID_TYPES.register("ethanol",
             () -> new DescribedFluidType("fluid_type.createrotary.ethanol"));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ETHANOL = FLUIDS.register("ethanol",
@@ -84,6 +95,15 @@ public final class RotaryFluids {
                 .block(LUBRICANT_BLOCK)
                 .bucket(LUBRICANT_BUCKET)
                 .slopeFindDistance(2)
+                .levelDecreasePerBlock(2)
+                .tickRate(15);
+    }
+
+    private static BaseFlowingFluid.Properties biofuelProperties() {
+        return new BaseFlowingFluid.Properties(BIOFUEL_TYPE, BIOFUEL, FLOWING_BIOFUEL)
+                .block(BIOFUEL_BLOCK)
+                .bucket(BIOFUEL_BUCKET)
+                .slopeFindDistance(3)
                 .levelDecreasePerBlock(2)
                 .tickRate(15);
     }

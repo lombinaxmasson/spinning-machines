@@ -62,6 +62,12 @@ public class RotaryPonderPlugin implements PonderPlugin {
         addThermal(helper, "big_furnace", RotaryMachines.BIG_FURNACE.get().defaultBlockState()
                         .setValue(DirectionalKineticBlock.FACING, Direction.UP), 1.0F, "Big Furnace",
                 "Smelts its 18 input slots in bulk; heat it with adjacent heat sources or its lava tank");
+        addFluid(helper, "obsidian", RotaryMachines.OBSIDIAN.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 128.0F, "Obsidian Machine",
+                "Pipe in water and lava; the lava heats it into the obsidian band");
+        addFluid(helper, "lava_maker", RotaryMachines.LAVA_MAKER.get().defaultBlockState()
+                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 16.0F, "Lava Maker",
+                "Melts stone, cobblestone, netherrack and stone bricks into lava");
 
         ResourceLocation gasEngine = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, "gas_engine");
         helper.addStoryBoard(gasEngine, "gas_engine", RotaryPonderScenes::gasEngine);
@@ -72,6 +78,13 @@ public class RotaryPonderPlugin implements PonderPlugin {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, path);
         helper.addStoryBoard(id, path,
                 (builder, util) -> RotaryPonderScenes.thermal(builder, util, id, title, state, rpm, note));
+    }
+
+    private static void addFluid(PonderSceneRegistrationHelper<ResourceLocation> helper, String path,
+                                 BlockState state, float rpm, String title, String note) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, path);
+        helper.addStoryBoard(id, path,
+                (builder, util) -> RotaryPonderScenes.fluid(builder, util, id, title, state, rpm, note));
     }
 
     private static void addSimple(PonderSceneRegistrationHelper<ResourceLocation> helper, String path,

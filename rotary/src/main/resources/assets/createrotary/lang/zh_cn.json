@@ -200,5 +200,19 @@
   "emi.category.createrotary.pulse_smelting": "脉冲熔炼",
   "emi.category.createrotary.refrigerating": "制冷",
   "emi.category.createrotary.blasting": "高炉冶炼",
-  "createrotary.emi.temperature": "最低温度：%1$s °C"
+  "createrotary.emi.temperature": "最低温度：%1$s °C",
+  "block.createrotary.distiller": "蒸馏器",
+  "block.createrotary.obsidian": "黑曜石机",
+  "block.createrotary.lava_maker": "造岩浆机",
+  "item.createrotary.biofuel_bucket": "生物燃料桶",
+  "fluid_type.createrotary.biofuel": "生物燃料",
+  "tag.fluid.c.biofuel": "生物燃料",
+  "tag.item.c.buckets.biofuel": "生物燃料桶",
+  "createrotary.goggles.obsidian_temperature": "温度：%1$s °C（黑曜石 %2$s-%3$s °C）",
+  "createrotary.goggles.lava_maker_progress": "%1$s °C 熔化：%2$s / %3$s J",
+  "createrotary.goggles.lava_maker_energy": "熔炼进度：%1$s kJ",
+  "emi.category.createrotary.distilling": "蒸馏",
+  "createrotary.ponder.distiller.header": "精炼生物燃料",
+  "createrotary.ponder.obsidian.header": "制造黑曜石",
+  "createrotary.ponder.lava_maker.header": "熔岩造岩浆"
 }

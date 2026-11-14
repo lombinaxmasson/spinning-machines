@@ -1,0 +1,17 @@
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top
+
+newmtl copper_underside
+map_Kd #copper_underside
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top
+
+newmtl zinc_block
+map_Kd #zinc_block

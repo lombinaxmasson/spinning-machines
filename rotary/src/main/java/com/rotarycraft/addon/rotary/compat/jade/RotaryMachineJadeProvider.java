@@ -8,6 +8,8 @@ import com.rotarycraft.addon.rotary.engine.RotaryWindEngineBlockEntity;
 import com.rotarycraft.addon.rotary.heat.RotaryHeatSourceBlockEntity;
 import com.rotarycraft.addon.rotary.machine.BigFurnaceBlockEntity;
 import com.rotarycraft.addon.rotary.machine.GasEngineBlockEntity;
+import com.rotarycraft.addon.rotary.machine.LavaMakerBlockEntity;
+import com.rotarycraft.addon.rotary.machine.ObsidianBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeGeneratorBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeMotorBlockEntity;
 import com.rotarycraft.addon.rotary.transmission.RotaryRatioBlockEntity;
@@ -105,6 +107,34 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
                         .withStyle(ChatFormatting.GOLD));
             }
             addTank(tooltip, "createrotary.goggles.input_tank", furnace.lavaTank());
+        } else if (accessor.getBlockEntity() instanceof ObsidianBlockEntity obsidian) {
+            tooltip.add(Component.translatable("createrotary.goggles.obsidian_temperature",
+                            obsidian.temperatureCelsius(), ObsidianBlockEntity.OBSIDIAN_MIN,
+                            ObsidianBlockEntity.OBSIDIAN_MAX)
+                    .withStyle(obsidian.temperatureCelsius() >= ObsidianBlockEntity.OBSIDIAN_MIN
+                            && obsidian.temperatureCelsius() <= ObsidianBlockEntity.OBSIDIAN_MAX
+                            ? ChatFormatting.GREEN : ChatFormatting.RED));
+            if (obsidian.isWorkingNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.working",
+                                Math.round(obsidian.progressPercent() * 100.0F))
+                        .withStyle(ChatFormatting.GREEN));
+            } else if (obsidian.isOutputBlocked()) {
+                tooltip.add(Component.translatable("createrotary.goggles.output_full")
+                        .withStyle(ChatFormatting.GOLD));
+            }
+            addTank(tooltip, "createrotary.goggles.input_tank", obsidian.waterTank());
+            addTank(tooltip, "createrotary.goggles.input_tank", obsidian.lavaTank());
+        } else if (accessor.getBlockEntity() instanceof LavaMakerBlockEntity lavaMaker) {
+            tooltip.add(Component.translatable("createrotary.goggles.temperature_only",
+                            lavaMaker.temperatureCelsius())
+                    .withStyle(lavaMaker.temperatureCelsius() >= 600
+                            ? ChatFormatting.RED : ChatFormatting.GRAY));
+            if (lavaMaker.isWorkingNow()) {
+                tooltip.add(Component.translatable("createrotary.goggles.lava_maker_energy",
+                                Math.round(lavaMaker.energyJoules() / 1000.0D))
+                        .withStyle(ChatFormatting.GREEN));
+            }
+            addTank(tooltip, "createrotary.goggles.output_tank", lavaMaker.lavaTank());
         } else if (accessor.getBlockEntity() instanceof GasEngineBlockEntity engine) {
             tooltip.add(Component.translatable("createrotary.goggles.engine",
                             Component.translatable("createrotary.gas_engine."

@@ -21,7 +21,9 @@ public class DebugFluidSourceBlockEntity extends BlockEntity implements IFluidHa
 
     private static final Fluid[] FLUIDS = {
             Fluids.WATER,
+            Fluids.LAVA,
             RotaryFluids.LUBRICANT.get(),
+            RotaryFluids.BIOFUEL.get(),
             RotaryFluids.ETHANOL.get(),
             RotaryFluids.JET_FUEL.get()
     };

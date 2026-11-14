@@ -24,6 +24,9 @@
     "createrotary:pulse_furnace",
     "createrotary:big_furnace",
     "createrotary:blast_furnace",
-    "createrotary:refrigerator"
+    "createrotary:refrigerator",
+    "createrotary:distiller",
+    "createrotary:obsidian",
+    "createrotary:lava_maker"
   ]
 }

@@ -43,8 +43,11 @@ public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryKin
     public static final List<Part> FRICTION_HEATER_PARTS = List.of(
             part("block/redrawn/friction/friction_heater_rotor", 8.0F, 8.0F, 8.0F, Direction.Axis.Z, -1.0F));
 
+    public static final List<Part> LAVA_MAKER_PARTS = List.of(
+            part("block/redrawn/lava_maker/lava_maker_drive", 8.0F, 8.0F, 8.0F, Direction.Axis.Y, -1.0F));
+
     private static final List<List<Part>> ALL_PARTS = List.of(GRINDER_PARTS, CENTRIFUGE_PARTS,
-            CRYSTALLIZER_PARTS, FRICTION_HEATER_PARTS);
+            CRYSTALLIZER_PARTS, FRICTION_HEATER_PARTS, LAVA_MAKER_PARTS);
 
     private final List<Part> parts;
 
@@ -84,6 +87,8 @@ public class RotaryMachinePartsRenderer implements BlockEntityRenderer<RotaryKin
                 context -> new RotaryMachinePartsRenderer(context, CRYSTALLIZER_PARTS));
         event.registerBlockEntityRenderer(RotaryHeatSources.FRICTION_HEATER_BE.get(),
                 context -> new RotaryMachinePartsRenderer(context, FRICTION_HEATER_PARTS));
+        event.registerBlockEntityRenderer(RotaryMachines.LAVA_MAKER_BE.get(),
+                context -> new RotaryMachinePartsRenderer(context, LAVA_MAKER_PARTS));
     }
 
     @Override
