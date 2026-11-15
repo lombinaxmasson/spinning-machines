@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BGB",
+    "PPP"
+  ],
+  "key": {
+    "B": {
+      "item": "createrotary:bedrock_ingot"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:pile_driver"
+  }
+}

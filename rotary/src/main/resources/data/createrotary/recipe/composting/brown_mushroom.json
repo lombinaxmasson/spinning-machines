@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:composting",
+  "ingredients": [
+    {
+      "item": "minecraft:brown_mushroom"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:compost",
+      "count": 1
+    }
+  ],
+  "processing_time": 100
+}

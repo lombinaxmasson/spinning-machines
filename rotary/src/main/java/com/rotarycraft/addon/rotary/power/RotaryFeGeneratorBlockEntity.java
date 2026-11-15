@@ -1,9 +1,11 @@
 package com.rotarycraft.addon.rotary.power;
 
 import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
+import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.kinetics.RotaryProfile;
 import com.rotarycraft.addon.rotary.machine.RotaryProfiles;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public class RotaryFeGeneratorBlockEntity extends RotaryKineticBlockEntity {
@@ -28,25 +29,8 @@ public class RotaryFeGeneratorBlockEntity extends RotaryKineticBlockEntity {
         return Math.max(1, Math.round(FE_PER_RPM * Math.abs(this.getSpeed())));
     }
 
-    private final EnergyStorage energy = new EnergyStorage(ENERGY_CAPACITY, 0, MAX_EXTRACT, 0) {
-        @Override
-        public int receiveEnergy(int toReceive, boolean simulate) {
-            int result = super.receiveEnergy(toReceive, simulate);
-            if (result > 0 && !simulate) {
-                RotaryFeGeneratorBlockEntity.this.setChanged();
-            }
-            return result;
-        }
-
-        @Override
-        public int extractEnergy(int toExtract, boolean simulate) {
-            int result = super.extractEnergy(toExtract, simulate);
-            if (result > 0 && !simulate) {
-                RotaryFeGeneratorBlockEntity.this.setChanged();
-            }
-            return result;
-        }
-    };
+    private final RotaryFeBuffer energy = new RotaryFeBuffer(ENERGY_CAPACITY, 0, MAX_EXTRACT, this::setChanged);
+    private int syncedEnergy;
 
     public RotaryFeGeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -63,8 +47,17 @@ public class RotaryFeGeneratorBlockEntity extends RotaryKineticBlockEntity {
     }
 
     public boolean canGenerate() {
-        return this.hasEnoughSpeed() && !this.overStressed
-                && this.energy.getEnergyStored() + this.fePerTick() <= ENERGY_CAPACITY;
+        return this.hasEnoughSpeed() && this.hasTorqueHeadroom()
+                && this.energy.getEnergyStored() < ENERGY_CAPACITY;
+    }
+
+    private boolean hasTorqueHeadroom() {
+        if (!StressImpact.isEnabled()) {
+            return true;
+        }
+        float speed = Math.abs(this.getTheoreticalSpeed());
+        float needed = RotaryMath.stressBase(this.profile()) * speed;
+        return this.capacity + 1.0E-3F >= this.stress - this.lastStressApplied * speed + needed;
     }
 
     public IEnergyStorage energyStorage(Direction side) {
@@ -81,9 +74,18 @@ public class RotaryFeGeneratorBlockEntity extends RotaryKineticBlockEntity {
             return;
         }
         if (this.canGenerate()) {
-            this.energy.receiveEnergy(this.fePerTick(), false);
+            int generated = Math.min(this.fePerTick(), ENERGY_CAPACITY - this.energy.getEnergyStored());
+            this.energy.changeStoredEnergy(generated);
         }
         this.pushEnergy();
+        float previousStress = this.lastStressApplied;
+        if (previousStress != this.calculateStressApplied()) {
+            this.onWorkingStateChanged();
+        }
+        if (this.syncedEnergy != this.energy.getEnergyStored() && this.level.getGameTime() % 10L == 0L) {
+            this.syncedEnergy = this.energy.getEnergyStored();
+            this.sendData();
+        }
     }
 
     private void pushEnergy() {
@@ -99,9 +101,9 @@ public class RotaryFeGeneratorBlockEntity extends RotaryKineticBlockEntity {
             if (target == null || !target.canReceive()) {
                 continue;
             }
-            int accepted = target.receiveEnergy(this.energy.getEnergyStored(), true);
-            if (accepted > 0) {
-                this.energy.extractEnergy(target.receiveEnergy(accepted, false), false);
+            int offered = this.energy.extractEnergy(MAX_EXTRACT, true);
+            if (offered > 0) {
+                this.energy.extractEnergy(target.receiveEnergy(offered, false), false);
             }
         }
     }

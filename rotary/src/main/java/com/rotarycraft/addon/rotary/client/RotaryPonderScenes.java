@@ -260,6 +260,55 @@ public final class RotaryPonderScenes {
         scene.markAsFinished();
     }
 
+    public static void custom(SceneBuilder builder, SceneBuildingUtil util, ResourceLocation id, String title,
+                              BlockState state, float rpm, String note1, String note2, String note3) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title(id.getPath(), title);
+        scene.configureBasePlate(0, 0, 5);
+
+        Selection floor = util.select().fromTo(0, 0, 0, 4, 0, 4);
+        scene.world().setBlocks(floor, Blocks.SMOOTH_STONE.defaultBlockState(), false);
+        scene.world().showSection(floor, Direction.DOWN);
+        scene.idle(5);
+
+        BlockPos machinePos = util.grid().at(2, 1, 2);
+        scene.world().setBlock(machinePos, state, false);
+        if (rpm > 0.0F) {
+            BlockPos shaftPos = machinePos.above();
+            scene.world().setBlock(shaftPos, AllBlocks.SHAFT.getDefaultState()
+                    .setValue(ShaftBlock.AXIS, Direction.Axis.Y), false);
+            scene.world().showSection(util.select().position(shaftPos), Direction.DOWN);
+            scene.idle(5);
+            scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+            scene.idle(10);
+            scene.world().setKineticSpeed(util.select().fromTo(2, 1, 2, 2, 2, 2), rpm);
+            scene.effects().rotationDirectionIndicator(shaftPos);
+            scene.idle(30);
+        } else {
+            scene.world().showSection(util.select().position(machinePos), Direction.DOWN);
+            scene.idle(10);
+        }
+
+        String[] notes = {note1, note2, note3};
+        Direction[] sides = {Direction.NORTH, Direction.WEST, Direction.EAST};
+        for (int i = 0; i < notes.length; i++) {
+            if (i == 1) {
+                scene.overlay().showText(80)
+                        .attachKeyFrame()
+                        .text(notes[i])
+                        .pointAt(util.vector().blockSurface(machinePos, sides[i]))
+                        .placeNearTarget();
+            } else {
+                scene.overlay().showText(80)
+                        .text(notes[i])
+                        .pointAt(util.vector().blockSurface(machinePos, sides[i]))
+                        .placeNearTarget();
+            }
+            scene.idle(90);
+        }
+        scene.markAsFinished();
+    }
+
     public static void gasEngine(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("gas_engine", "Gas Engine");

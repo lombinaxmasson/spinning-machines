@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "WGW",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "create:fluid_pipe"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:grindstone"
+  }
+}

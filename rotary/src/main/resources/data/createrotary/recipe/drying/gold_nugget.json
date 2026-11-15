@@ -1,0 +1,16 @@
+{
+  "type": "createrotary:drying",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:lava",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:gold_nugget"
+    }
+  ],
+  "processing_time": 400
+}

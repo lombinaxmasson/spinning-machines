@@ -1,11 +1,34 @@
 package com.rotarycraft.addon.rotary.machine;
 
 import com.rotarycraft.addon.common.machine.MachineDefinition;
+import com.rotarycraft.addon.common.machine.MachineFace;
+import com.rotarycraft.addon.common.machine.MachineIoMode;
 import com.rotarycraft.addon.common.machine.MachineRegistry;
+import com.rotarycraft.addon.common.machine.MachineSideConfig;
 import com.rotarycraft.addon.common.recipe.RotaryRecipeType;
 import com.rotarycraft.addon.rotary.RotaryAddon;
+import com.rotarycraft.addon.rotary.agriculture.ComposterBlock;
+import com.rotarycraft.addon.rotary.agriculture.ComposterBlockEntity;
+import com.rotarycraft.addon.rotary.agriculture.FertilizerBlock;
+import com.rotarycraft.addon.rotary.agriculture.FertilizerBlockEntity;
+import com.rotarycraft.addon.rotary.agriculture.SprinklerBlock;
+import com.rotarycraft.addon.rotary.agriculture.SprinklerBlockEntity;
+import com.rotarycraft.addon.rotary.agriculture.WoodcutterBlock;
+import com.rotarycraft.addon.rotary.agriculture.WoodcutterBlockEntity;
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
+import com.rotarycraft.addon.rotary.special.AggregatorBlock;
+import com.rotarycraft.addon.rotary.special.AggregatorBlockEntity;
+import com.rotarycraft.addon.rotary.special.BedrockBreakerBlock;
+import com.rotarycraft.addon.rotary.special.BedrockBreakerBlockEntity;
+import com.rotarycraft.addon.rotary.special.GasTankBlock;
+import com.rotarycraft.addon.rotary.special.GasTankBlockEntity;
+import com.rotarycraft.addon.rotary.special.GrindstoneBlock;
+import com.rotarycraft.addon.rotary.special.GrindstoneBlockEntity;
+import com.rotarycraft.addon.rotary.special.PileDriverBlock;
+import com.rotarycraft.addon.rotary.special.PileDriverBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -34,12 +57,26 @@ public final class RotaryMachines {
     public static final RotaryRecipeType PULSE_SMELTING = REGISTRY.recipeType("pulse_smelting", 1, 2, 2, 0);
     public static final RotaryRecipeType REFRIGERATING = REGISTRY.recipeType("refrigerating", 1, 1, 0, 1);
     public static final RotaryRecipeType BLASTING = REGISTRY.recipeType("blasting", 12, 3, 0, 0);
+    public static final RotaryRecipeType DRYING = REGISTRY.recipeType("drying", 0, 1, 1, 0);
+    public static final RotaryRecipeType WETTING = REGISTRY.recipeType("wetting", 1, 1, 1, 0);
+    public static final RotaryRecipeType COMPOSTING = REGISTRY.recipeType("composting", 1, 1, 0, 0);
+    public static final RotaryRecipeType MAGNETIZING = REGISTRY.recipeType("magnetizing", 1, 1, 0, 0);
 
     public static final MachineDefinition GRINDER = REGISTRY.machine("grinder")
             .profile(RotaryProfiles.GRINDER)
             .recipe(GRINDING)
             .items(1, 2)
             .tanks(0, 4000)
+            .sideConfig(MachineSideConfig.builder()
+                    .items(MachineFace.allExcept(MachineFace.FRONT, MachineFace.BOTTOM), 0)
+                    .items(MachineFace.allExcept(MachineFace.FRONT), 1, 2)
+                    .itemMode(0, MachineIoMode.INPUT)
+                    .itemMode(1, MachineIoMode.OUTPUT)
+                    .itemMode(2, MachineIoMode.OUTPUT)
+                    .fluids(MachineFace.allExcept(MachineFace.FRONT), 0, 1)
+                    .fluidMode(0, MachineIoMode.INPUT)
+                    .fluidMode(1, MachineIoMode.OUTPUT)
+                    .build())
             .build();
     public static final MachineDefinition FERMENTER = REGISTRY.machine("fermenter")
             .profile(RotaryProfiles.FERMENTER)
@@ -121,6 +158,36 @@ public final class RotaryMachines {
             .duration(100)
             .build();
 
+    public static final MachineDefinition DRYING_BED = REGISTRY.machine("drying_bed")
+            .profile(RotaryProfiles.DRYING_BED)
+            .recipe(DRYING)
+            .items(0, 1)
+            .tanks(2000, 0)
+            .inputFluid(stack -> stack.getFluid().isSame(Fluids.WATER)
+                    || stack.getFluid().isSame(Fluids.LAVA)
+                    || stack.getFluid().isSame(BuiltInRegistries.FLUID.get(
+                            ResourceLocation.fromNamespaceAndPath("create", "honey"))))
+            .heatOnly()
+            .duration(400)
+            .build();
+    public static final MachineDefinition WETTER = REGISTRY.machine("wetter")
+            .profile(RotaryProfiles.WETTER)
+            .recipe(WETTING)
+            .items(1, 1)
+            .tanks(1000, 0)
+            .inputFluid(stack -> stack.getFluid().isSame(RotaryFluids.LUBRICANT.get())
+                    || stack.getFluid().isSame(RotaryFluids.JET_FUEL.get()))
+            .heatOnly()
+            .duration(200)
+            .build();
+    public static final MachineDefinition MAGNETIZER = REGISTRY.machine("magnetizer")
+            .profile(RotaryProfiles.MAGNETIZER)
+            .recipe(MAGNETIZING)
+            .items(1, 1)
+            .tanks(0, 0)
+            .duration(100)
+            .build();
+
     private static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(Registries.BLOCK, RotaryAddon.MOD_ID);
     private static final DeferredRegister<Item> ITEMS =
@@ -167,7 +234,133 @@ public final class RotaryMachines {
                             LAVA_MAKER.get())
                     .build(null));
 
+    public static final DeferredHolder<Block, WoodcutterBlock> WOODCUTTER = BLOCKS.register("woodcutter",
+            () -> new WoodcutterBlock(machineProperties(), RotaryMachines::woodcutterType));
+    public static final DeferredHolder<Item, BlockItem> WOODCUTTER_ITEM = ITEMS.register("woodcutter",
+            () -> new BlockItem(WOODCUTTER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodcutterBlockEntity>> WOODCUTTER_BE =
+            BLOCK_ENTITIES.register("woodcutter", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new WoodcutterBlockEntity(RotaryMachines.woodcutterType(), pos, state),
+                            WOODCUTTER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, SprinklerBlock> SPRINKLER = BLOCKS.register("sprinkler",
+            () -> new SprinklerBlock(machineProperties(), RotaryMachines::sprinklerType));
+    public static final DeferredHolder<Item, BlockItem> SPRINKLER_ITEM = ITEMS.register("sprinkler",
+            () -> new BlockItem(SPRINKLER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SprinklerBlockEntity>> SPRINKLER_BE =
+            BLOCK_ENTITIES.register("sprinkler", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new SprinklerBlockEntity(RotaryMachines.sprinklerType(), pos, state),
+                            SPRINKLER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, FertilizerBlock> FERTILIZER = BLOCKS.register("fertilizer",
+            () -> new FertilizerBlock(machineProperties(), RotaryMachines::fertilizerType));
+    public static final DeferredHolder<Item, BlockItem> FERTILIZER_ITEM = ITEMS.register("fertilizer",
+            () -> new BlockItem(FERTILIZER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FertilizerBlockEntity>> FERTILIZER_BE =
+            BLOCK_ENTITIES.register("fertilizer", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new FertilizerBlockEntity(RotaryMachines.fertilizerType(), pos, state),
+                            FERTILIZER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, ComposterBlock> COMPOSTER = BLOCKS.register("composter",
+            () -> new ComposterBlock(machineProperties(), RotaryMachines::composterType));
+    public static final DeferredHolder<Item, BlockItem> COMPOSTER_ITEM = ITEMS.register("composter",
+            () -> new BlockItem(COMPOSTER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ComposterBlockEntity>> COMPOSTER_BE =
+            BLOCK_ENTITIES.register("composter", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new ComposterBlockEntity(RotaryMachines.composterType(), pos, state),
+                            COMPOSTER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, BedrockBreakerBlock> BEDROCK_BREAKER = BLOCKS.register("bedrock_breaker",
+            () -> new BedrockBreakerBlock(machineProperties(), RotaryMachines::bedrockBreakerType));
+    public static final DeferredHolder<Item, BlockItem> BEDROCK_BREAKER_ITEM = ITEMS.register("bedrock_breaker",
+            () -> new BlockItem(BEDROCK_BREAKER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BedrockBreakerBlockEntity>> BEDROCK_BREAKER_BE =
+            BLOCK_ENTITIES.register("bedrock_breaker", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new BedrockBreakerBlockEntity(RotaryMachines.bedrockBreakerType(), pos, state),
+                            BEDROCK_BREAKER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, PileDriverBlock> PILE_DRIVER = BLOCKS.register("pile_driver",
+            () -> new PileDriverBlock(machineProperties(), RotaryMachines::pileDriverType));
+    public static final DeferredHolder<Item, BlockItem> PILE_DRIVER_ITEM = ITEMS.register("pile_driver",
+            () -> new BlockItem(PILE_DRIVER.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PileDriverBlockEntity>> PILE_DRIVER_BE =
+            BLOCK_ENTITIES.register("pile_driver", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new PileDriverBlockEntity(RotaryMachines.pileDriverType(), pos, state),
+                            PILE_DRIVER.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, GrindstoneBlock> GRINDSTONE = BLOCKS.register("grindstone",
+            () -> new GrindstoneBlock(machineProperties(), RotaryMachines::grindstoneType));
+    public static final DeferredHolder<Item, BlockItem> GRINDSTONE_ITEM = ITEMS.register("grindstone",
+            () -> new BlockItem(GRINDSTONE.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrindstoneBlockEntity>> GRINDSTONE_BE =
+            BLOCK_ENTITIES.register("grindstone", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new GrindstoneBlockEntity(RotaryMachines.grindstoneType(), pos, state),
+                            GRINDSTONE.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, AggregatorBlock> AGGREGATOR = BLOCKS.register("aggregator",
+            () -> new AggregatorBlock(machineProperties(), RotaryMachines::aggregatorType));
+    public static final DeferredHolder<Item, BlockItem> AGGREGATOR_ITEM = ITEMS.register("aggregator",
+            () -> new BlockItem(AGGREGATOR.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AggregatorBlockEntity>> AGGREGATOR_BE =
+            BLOCK_ENTITIES.register("aggregator", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new AggregatorBlockEntity(RotaryMachines.aggregatorType(), pos, state),
+                            AGGREGATOR.get())
+                    .build(null));
+
+    public static final DeferredHolder<Block, GasTankBlock> GAS_TANK = BLOCKS.register("gas_tank",
+            () -> new GasTankBlock(machineProperties(), RotaryMachines::gasTankType));
+    public static final DeferredHolder<Item, BlockItem> GAS_TANK_ITEM = ITEMS.register("gas_tank",
+            () -> new BlockItem(GAS_TANK.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasTankBlockEntity>> GAS_TANK_BE =
+            BLOCK_ENTITIES.register("gas_tank", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new GasTankBlockEntity(RotaryMachines.gasTankType(), pos, state),
+                            GAS_TANK.get())
+                    .build(null));
+
     private RotaryMachines() {
+    }
+
+    private static BlockEntityType<? extends BedrockBreakerBlockEntity> bedrockBreakerType() {
+        return BEDROCK_BREAKER_BE.get();
+    }
+
+    private static BlockEntityType<? extends PileDriverBlockEntity> pileDriverType() {
+        return PILE_DRIVER_BE.get();
+    }
+
+    private static BlockEntityType<? extends GrindstoneBlockEntity> grindstoneType() {
+        return GRINDSTONE_BE.get();
+    }
+
+    private static BlockEntityType<? extends AggregatorBlockEntity> aggregatorType() {
+        return AGGREGATOR_BE.get();
+    }
+
+    private static BlockEntityType<? extends GasTankBlockEntity> gasTankType() {
+        return GAS_TANK_BE.get();
+    }
+
+    private static BlockEntityType<? extends WoodcutterBlockEntity> woodcutterType() {
+        return WOODCUTTER_BE.get();
+    }
+
+    private static BlockEntityType<? extends SprinklerBlockEntity> sprinklerType() {
+        return SPRINKLER_BE.get();
+    }
+
+    private static BlockEntityType<? extends FertilizerBlockEntity> fertilizerType() {
+        return FERTILIZER_BE.get();
+    }
+
+    private static BlockEntityType<? extends ComposterBlockEntity> composterType() {
+        return COMPOSTER_BE.get();
     }
 
     private static BlockEntityType<? extends BigFurnaceBlockEntity> bigFurnaceType() {

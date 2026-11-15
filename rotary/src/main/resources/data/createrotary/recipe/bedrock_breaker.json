@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BDB",
+    "SGS",
+    "PPP"
+  ],
+  "key": {
+    "B": {
+      "item": "createrotary:hsla_steel_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "P": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:bedrock_breaker"
+  }
+}

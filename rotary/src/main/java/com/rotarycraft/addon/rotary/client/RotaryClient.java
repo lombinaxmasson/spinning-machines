@@ -1,12 +1,23 @@
 package com.rotarycraft.addon.rotary.client;
 
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
+import com.rotarycraft.addon.rotary.transmission.RotaryCvtBlockEntity.RatioValueBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
+import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 public final class RotaryClient {
 
@@ -14,6 +25,7 @@ public final class RotaryClient {
     }
 
     public static void init(IEventBus modBus) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, RotaryClient::scrollCvtRatio);
         modBus.addListener(RotaryClient::clientSetup);
         modBus.addListener(RotaryClient::registerClientExtensions);
         modBus.addListener(RotaryGearboxRenderer::registerAdditionalModels);
@@ -28,6 +40,22 @@ public final class RotaryClient {
         modBus.addListener(RotaryMachinePartsRenderer::registerAdditionalModels);
         modBus.addListener(RotaryMachinePartsRenderer::modelBakingCompleted);
         modBus.addListener(RotaryMachinePartsRenderer::registerRenderers);
+    }
+
+    private static void scrollCvtRatio(InputEvent.MouseScrollingEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null || !ValueSettingsInputHandler.canInteract(minecraft.player)
+                || minecraft.level == null || event.getScrollDeltaY() == 0
+                || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return;
+        }
+        RatioValueBehaviour ratio = BlockEntityBehaviour.get(minecraft.level, hit.getBlockPos(), RatioValueBehaviour.TYPE);
+        if (ratio != null && ratio.supportsSide(hit.getDirection())) {
+            int step = (int) Math.signum(event.getScrollDeltaY());
+            CatnipServices.NETWORK.sendToServer(new ValueSettingsPacket(hit.getBlockPos(), RatioValueBehaviour.SCROLL_ROW, step,
+                    null, null, hit.getDirection(), false, ratio.netId()));
+            event.setCanceled(true);
+        }
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {

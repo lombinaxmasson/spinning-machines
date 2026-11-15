@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PFP",
+    "IGI",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "F": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "G": {
+      "item": "createrotary:steel_gear"
+    },
+    "S": {
+      "item": "createrotary:base_panel"
+    }
+  },
+  "result": {
+    "id": "createrotary:fertilizer"
+  }
+}

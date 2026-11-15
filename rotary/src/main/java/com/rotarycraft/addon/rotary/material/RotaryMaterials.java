@@ -22,6 +22,16 @@ public final class RotaryMaterials {
             ITEMS.register("anthracite", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> DRY_ICE =
             ITEMS.register("dry_ice", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> YEAST =
+            ITEMS.register("yeast", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> COMPOST =
+            ITEMS.register("compost", () -> new CompostItem(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SALT =
+            ITEMS.register("salt", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> BEDROCK_DUST =
+            ITEMS.register("bedrock_dust", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> BEDROCK_INGOT =
+            ITEMS.register("bedrock_ingot", () -> new Item(new Item.Properties()));
 
     private RotaryMaterials() {
     }

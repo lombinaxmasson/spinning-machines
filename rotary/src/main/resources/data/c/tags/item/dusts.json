@@ -1,0 +1,16 @@
+{
+  "values": [
+    "createrotary:coal_dust",
+    "createrotary:iron_dust",
+    "createrotary:gold_dust",
+    "createrotary:copper_dust",
+    "createrotary:redstone_dust",
+    "createrotary:lapis_dust",
+    "createrotary:diamond_dust",
+    "createrotary:emerald_dust",
+    "createrotary:quartz_dust",
+    "createrotary:zinc_dust",
+    "createrotary:bedrock_dust",
+    "createrotary:salt"
+  ]
+}

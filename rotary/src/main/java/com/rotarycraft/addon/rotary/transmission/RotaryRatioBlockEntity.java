@@ -3,6 +3,7 @@ package com.rotarycraft.addon.rotary.transmission;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,11 +61,15 @@ public abstract class RotaryRatioBlockEntity extends SplitShaftBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(this.ratioLabel().copy().withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal(String.format(Locale.ROOT,
+        this.addRatioTooltip(tooltip::add);
+        return added;
+    }
+
+    public void addRatioTooltip(Consumer<Component> tooltip) {
+        tooltip.accept(this.ratioLabel().copy().withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal(String.format(Locale.ROOT,
                         "A %.1f RPM -> B %.1f RPM",
                         Math.abs(this.speedOnSideA()), Math.abs(this.speedOnSideB())))
                 .withStyle(ChatFormatting.DARK_GRAY));
-        return added;
     }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "createrotary:canola_seeds"
+    }
+  ],
+  "processing_time": 100,
+  "results": [
+    {
+      "id": "createrotary:canola_husks"
+    },
+    {
+      "id": "createrotary:canola_seeds",
+      "chance": 0.25
+    }
+  ]
+}

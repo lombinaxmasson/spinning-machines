@@ -9,9 +9,11 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,6 +48,8 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
     private ResourceLocation lastRecipeId;
     private boolean hasRecipe;
     private boolean recipeDirty = true;
+    private boolean outputBlocked;
+    private List<ItemStack> guaranteedOutputs = List.of();
     private double activeTorqueNm;
     private double activeSpeedRadPerSec;
     private HeatCondition requiredHeat = HeatCondition.NONE;
@@ -119,8 +123,7 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
     }
 
     public boolean isOutputBlockedNow() {
-        return this.hasRecipe && !this.working && this.progress >= this.duration
-                && this.canOperate() && this.hasHeatNow() && this.hasEnoughTemperatureNow();
+        return this.outputBlocked;
     }
 
     public boolean hasHeatNow() {
@@ -195,7 +198,11 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
     protected void processServerTick() {
         RotaryHeat.Info heat = RotaryHeat.scan(this.level, this.worldPosition);
         this.targetTemperatureCelsius = heat.temperatureCelsius();
-        this.temperatureCelsius = RotaryHeat.approach(this.temperatureCelsius, this.targetTemperatureCelsius);
+        int temperature = RotaryHeat.approach(this.temperatureCelsius, this.targetTemperatureCelsius);
+        if (temperature != this.temperatureCelsius) {
+            this.temperatureCelsius = temperature;
+            this.setChanged();
+        }
 
         if (this.recipeDirty || this.level.getGameTime() % 20L == 0L) {
             this.refreshRecipe();
@@ -205,7 +212,13 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
 
     @Override
     protected boolean canProcess() {
-        return this.recipe != null && this.canOperate() && this.hasHeatNow() && this.hasEnoughTemperatureNow();
+        this.outputBlocked = false;
+        if (this.recipe == null || !this.canOperate() || !this.hasHeatNow() || !this.hasEnoughTemperatureNow()) {
+            return false;
+        }
+        this.outputBlocked = !this.inventory.canFitOutputs(this.guaranteedOutputs)
+                || !this.canFitFluidOutputs(this.recipe.value());
+        return !this.outputBlocked;
     }
 
     @Override
@@ -264,9 +277,6 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
         this.hasRecipe = found != null;
         if (found == null) {
             this.recipe = null;
-            this.lastRecipeId = null;
-            this.progress = 0.0F;
-            this.duration = this.spec.defaultDurationTicks();
             this.activeTorqueNm = this.spec.profile().torqueNm();
             this.activeSpeedRadPerSec = this.spec.profile().ratedSpeedRadPerSec();
             this.requiredHeat = HeatCondition.NONE;
@@ -276,6 +286,13 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
 
         if (this.lastRecipeId == null || !this.lastRecipeId.equals(found.id())) {
             this.progress = 0.0F;
+            this.setChanged();
+        }
+        if (this.recipe != found) {
+            this.guaranteedOutputs = found.value().getRollableResults().stream()
+                    .filter(output -> output.getChance() >= 1.0F)
+                    .map(ProcessingOutput::getStack)
+                    .toList();
         }
         this.recipe = found;
         this.lastRecipeId = found.id();
@@ -320,16 +337,9 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
         }
 
         List<ItemStack> rolledResults = processing.rollResults(this.level.getRandom());
-        if (!this.inventory.canFitOutputs(rolledResults)) {
+        if (!this.inventory.canFitOutputs(rolledResults) || !this.canFitFluidOutputs(processing)) {
+            this.outputBlocked = true;
             return false;
-        }
-
-        FluidTank simulated = new FluidTank(this.outputTank.getCapacity());
-        simulated.setFluid(this.outputTank.getFluid().copy());
-        for (FluidStack fluid : processing.getFluidResults()) {
-            if (simulated.fill(fluid, IFluidHandler.FluidAction.SIMULATE) != fluid.getAmount()) {
-                return false;
-            }
         }
 
         for (int slot : matchedSlots) {
@@ -350,6 +360,20 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
 
         this.setChanged();
         this.markRecipeDirty();
+        return true;
+    }
+
+    private boolean canFitFluidOutputs(RotaryProcessingRecipe recipe) {
+        if (recipe.getFluidResults().isEmpty()) {
+            return true;
+        }
+        FluidTank simulated = new FluidTank(this.outputTank.getCapacity());
+        simulated.setFluid(this.outputTank.getFluid().copy());
+        for (FluidStack fluid : recipe.getFluidResults()) {
+            if (simulated.fill(fluid, IFluidHandler.FluidAction.EXECUTE) != fluid.getAmount()) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -381,6 +405,7 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
         }
         tag.put("ExtraInputTanks", extraTag);
         tag.putBoolean("HasRecipe", this.hasRecipe);
+        tag.putBoolean("OutputBlocked", this.outputBlocked);
         tag.putDouble("ActiveTorque", this.activeTorqueNm);
         tag.putDouble("ActiveSpeed", this.activeSpeedRadPerSec);
         tag.putInt("RequiredHeat", this.requiredHeat.ordinal());
@@ -413,6 +438,7 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
             }
         }
         this.hasRecipe = tag.getBoolean("HasRecipe");
+        this.outputBlocked = tag.getBoolean("OutputBlocked");
         this.activeTorqueNm = tag.contains("ActiveTorque")
                 ? tag.getDouble("ActiveTorque") : this.spec.profile().torqueNm();
         this.activeSpeedRadPerSec = tag.contains("ActiveSpeed")
@@ -423,9 +449,7 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
         this.temperatureCelsius = tag.contains("Temperature")
                 ? tag.getInt("Temperature") : RotaryHeat.AMBIENT_CELSIUS;
         this.requiredTemperatureCelsius = tag.getInt("RequiredTemperature");
-        if (tag.contains("RecipeId")) {
-            this.lastRecipeId = ResourceLocation.tryParse(tag.getString("RecipeId"));
-        }
+        this.lastRecipeId = tag.contains("RecipeId") ? ResourceLocation.tryParse(tag.getString("RecipeId")) : null;
         if (!clientPacket) {
             this.recipeDirty = true;
         }
@@ -434,60 +458,65 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = this.spec.noShaft() || super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        this.addProcessingTooltip(tooltip::add);
+        return added;
+    }
+
+    public void addProcessingTooltip(Consumer<Component> tooltip) {
         if (!this.spec.noShaft()) {
-            tooltip.add(Component.translatable("createrotary.goggles.requirement",
+            tooltip.accept(Component.translatable("createrotary.goggles.requirement",
                             number(this.requiredTorqueNm()), number(this.requiredRpm()))
                     .withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("createrotary.goggles.actual",
+            tooltip.accept(Component.translatable("createrotary.goggles.actual",
                             number(this.networkTorqueNm()), number(Math.abs(this.getTheoreticalSpeed())))
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
 
         if (this.requiredTemperatureCelsius > 0) {
-            tooltip.add(Component.translatable("createrotary.goggles.temperature",
+            tooltip.accept(Component.translatable("createrotary.goggles.temperature",
                             this.temperatureCelsius, this.requiredTemperatureCelsius)
                     .withStyle(this.hasEnoughTemperatureNow() ? ChatFormatting.GRAY : ChatFormatting.RED));
         } else if (this.temperatureCelsius > RotaryHeat.AMBIENT_CELSIUS) {
-            tooltip.add(Component.translatable("createrotary.goggles.temperature_only", this.temperatureCelsius)
+            tooltip.accept(Component.translatable("createrotary.goggles.temperature_only", this.temperatureCelsius)
                     .withStyle(ChatFormatting.GRAY));
         }
 
         if (!this.hasRecipe) {
-            tooltip.add(Component.translatable("createrotary.goggles.no_recipe")
+            tooltip.accept(Component.translatable("createrotary.goggles.no_recipe")
                     .withStyle(ChatFormatting.DARK_GRAY));
         } else if (!this.spec.noShaft() && !this.hasEnoughSpeed()) {
-            tooltip.add(Component.translatable("createrotary.goggles.too_slow")
+            tooltip.accept(Component.translatable("createrotary.goggles.too_slow")
                     .withStyle(ChatFormatting.RED));
         } else if (!this.hasHeatNow()) {
-            tooltip.add(Component.translatable("createrotary.goggles.needs_heat")
+            tooltip.accept(Component.translatable("createrotary.goggles.needs_heat")
                     .withStyle(ChatFormatting.RED));
         } else if (!this.hasEnoughTemperatureNow()) {
-            tooltip.add(Component.translatable("createrotary.goggles.needs_temperature",
+            tooltip.accept(Component.translatable("createrotary.goggles.needs_temperature",
                             this.requiredTemperatureCelsius)
                     .withStyle(ChatFormatting.RED));
         } else if (!this.spec.noShaft() && !this.hasTorqueHeadroom()) {
-            tooltip.add(Component.translatable("createrotary.goggles.low_torque")
+            tooltip.accept(Component.translatable("createrotary.goggles.low_torque")
                     .withStyle(ChatFormatting.RED));
-        } else if (this.progress >= this.duration && !this.working) {
-            tooltip.add(Component.translatable("createrotary.goggles.output_full")
+        } else if (this.isOutputBlockedNow()) {
+            tooltip.accept(Component.translatable("createrotary.goggles.output_full")
                     .withStyle(ChatFormatting.GOLD));
         } else if (this.working) {
             int percent = Math.round(this.progressPercent() * 100.0F);
-            tooltip.add(Component.translatable("createrotary.goggles.working", percent)
+            tooltip.accept(Component.translatable("createrotary.goggles.working", percent)
                     .withStyle(ChatFormatting.GREEN));
         }
+        this.addPausedProgress(tooltip);
         addTankTooltip(tooltip, "createrotary.goggles.input_tank", this.inputTank);
         for (FluidTank tank : this.extraInputTanks) {
             addTankTooltip(tooltip, "createrotary.goggles.input_tank", tank);
         }
         addTankTooltip(tooltip, "createrotary.goggles.output_tank", this.outputTank);
-        return added;
     }
 
-    private static void addTankTooltip(List<Component> tooltip, String key, FluidTank tank) {
+    private static void addTankTooltip(Consumer<Component> tooltip, String key, FluidTank tank) {
         FluidStack fluid = tank.getFluid();
         if (!fluid.isEmpty()) {
-            tooltip.add(Component.translatable(key, fluid.getHoverName(), fluid.getAmount(), tank.getCapacity())
+            tooltip.accept(Component.translatable(key, fluid.getHoverName(), fluid.getAmount(), tank.getCapacity())
                     .withStyle(ChatFormatting.GRAY));
         }
     }

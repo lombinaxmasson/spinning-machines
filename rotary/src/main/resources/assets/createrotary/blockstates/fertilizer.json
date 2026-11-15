@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/fertilizer", "x": 180 },
+    "facing=up": { "model": "createrotary:block/fertilizer" },
+    "facing=north": { "model": "createrotary:block/fertilizer", "x": 90 },
+    "facing=south": { "model": "createrotary:block/fertilizer", "x": 90, "y": 180 },
+    "facing=west": { "model": "createrotary:block/fertilizer", "x": 90, "y": 270 },
+    "facing=east": { "model": "createrotary:block/fertilizer", "x": 90, "y": 90 }
+  }
+}

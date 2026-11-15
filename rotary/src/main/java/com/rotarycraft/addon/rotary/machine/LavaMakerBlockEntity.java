@@ -14,6 +14,7 @@ import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -101,6 +102,8 @@ public class LavaMakerBlockEntity extends RotaryProcessBlockEntity implements Ro
     @Override
     protected void processServerTick() {
         double power = this.availablePower();
+        int previousTemperature = this.temperatureCelsius;
+        double previousEnergy = this.energyJoules;
 
         if (--this.temperatureTimer <= 0) {
             this.temperatureTimer = 20;
@@ -116,7 +119,7 @@ public class LavaMakerBlockEntity extends RotaryProcessBlockEntity implements Ro
         if (recipe != null && this.temperatureCelsius >= recipe.requiredTemperatureCelsius()) {
             FluidStack output = recipe.getFluidResults().get(0);
             if (this.lavaTank.getFluidAmount() + output.getAmount() <= this.lavaTank.getCapacity()) {
-                active = true;
+                active = power > 0.0D;
                 this.energyJoules += power;
                 if (this.energyJoules >= recipe.energyJoules()) {
                     this.melt(recipe);
@@ -127,6 +130,9 @@ public class LavaMakerBlockEntity extends RotaryProcessBlockEntity implements Ro
             if (this.energyJoules < 1.0D) {
                 this.energyJoules = 0.0D;
             }
+        }
+        if (this.temperatureCelsius != previousTemperature || this.energyJoules != previousEnergy) {
+            this.setChanged();
         }
         this.setWorking(active);
     }
@@ -311,25 +317,29 @@ public class LavaMakerBlockEntity extends RotaryProcessBlockEntity implements Ro
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.translatable("createrotary.goggles.temperature_only", this.temperatureCelsius)
+        this.addMeltingTooltip(tooltip::add);
+        return added;
+    }
+
+    public void addMeltingTooltip(Consumer<Component> tooltip) {
+        tooltip.accept(Component.translatable("createrotary.goggles.temperature_only", this.temperatureCelsius)
                 .withStyle(this.temperatureCelsius >= 600 ? ChatFormatting.RED : ChatFormatting.GRAY));
         RotaryProcessingRecipe recipe = this.firstRecipe();
         if (recipe != null) {
-            tooltip.add(Component.translatable("createrotary.goggles.lava_maker_progress",
+            tooltip.accept(Component.translatable("createrotary.goggles.lava_maker_progress",
                             recipe.requiredTemperatureCelsius(), Math.round(this.energyJoules),
                             recipe.energyJoules())
                     .withStyle(this.temperatureCelsius >= recipe.requiredTemperatureCelsius()
                             ? ChatFormatting.GRAY : ChatFormatting.RED));
         } else {
-            tooltip.add(Component.translatable("createrotary.goggles.no_recipe")
+            tooltip.accept(Component.translatable("createrotary.goggles.no_recipe")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
         if (!this.lavaTank.isEmpty()) {
-            tooltip.add(Component.translatable("createrotary.goggles.output_tank",
+            tooltip.accept(Component.translatable("createrotary.goggles.output_tank",
                             this.lavaTank.getFluid().getHoverName(), this.lavaTank.getFluidAmount(),
                             this.lavaTank.getCapacity())
                     .withStyle(ChatFormatting.GOLD));
         }
-        return added;
     }
 }

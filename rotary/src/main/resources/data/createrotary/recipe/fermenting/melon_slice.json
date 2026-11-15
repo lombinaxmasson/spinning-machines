@@ -1,0 +1,18 @@
+{
+  "type": "createrotary:fermenting",
+  "ingredients": [
+    {
+      "item": "minecraft:melon_slice"
+    }
+  ],
+  "results": [
+    {
+      "amount": 100,
+      "id": "createrotary:biofuel"
+    }
+  ],
+  "processing_time": 160,
+  "rc_torque": 32,
+  "rc_speed": 128,
+  "rc_curve": "sqrt"
+}

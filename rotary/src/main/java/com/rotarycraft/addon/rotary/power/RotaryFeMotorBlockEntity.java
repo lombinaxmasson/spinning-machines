@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public class RotaryFeMotorBlockEntity extends RotaryGeneratorBlockEntity {
@@ -29,25 +28,8 @@ public class RotaryFeMotorBlockEntity extends RotaryGeneratorBlockEntity {
         return Math.max(1, Math.round(FE_PER_RPM * Math.abs(this.generatedRpm())));
     }
 
-    private final EnergyStorage energy = new EnergyStorage(ENERGY_CAPACITY, MAX_RECEIVE, 0, 0) {
-        @Override
-        public int receiveEnergy(int toReceive, boolean simulate) {
-            int result = super.receiveEnergy(toReceive, simulate);
-            if (result > 0 && !simulate) {
-                RotaryFeMotorBlockEntity.this.setChanged();
-            }
-            return result;
-        }
-
-        @Override
-        public int extractEnergy(int toExtract, boolean simulate) {
-            int result = super.extractEnergy(toExtract, simulate);
-            if (result > 0 && !simulate) {
-                RotaryFeMotorBlockEntity.this.setChanged();
-            }
-            return result;
-        }
-    };
+    private final RotaryFeBuffer energy = new RotaryFeBuffer(ENERGY_CAPACITY, MAX_RECEIVE, 0, this::setChanged);
+    private int syncedEnergy;
 
     private boolean running;
 
@@ -100,11 +82,15 @@ public class RotaryFeMotorBlockEntity extends RotaryGeneratorBlockEntity {
         int cost = fePerTick();
         this.running = this.energy.getEnergyStored() >= cost;
         if (this.running) {
-            this.energy.extractEnergy(cost, false);
+            this.energy.changeStoredEnergy(-cost);
         }
         if (wasRunning != this.running) {
             this.onGenerationChanged();
             this.setChanged();
+            this.syncedEnergy = this.energy.getEnergyStored();
+            this.sendData();
+        } else if (this.syncedEnergy != this.energy.getEnergyStored() && this.level.getGameTime() % 10L == 0L) {
+            this.syncedEnergy = this.energy.getEnergyStored();
             this.sendData();
         }
     }

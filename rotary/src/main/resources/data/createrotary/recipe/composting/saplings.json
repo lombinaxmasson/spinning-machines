@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:composting",
+  "ingredients": [
+    {
+      "tag": "minecraft:saplings"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:compost",
+      "count": 1
+    }
+  ],
+  "processing_time": 100
+}

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "createrotary:biofuel_bucket",
+    "createrotary:ethanol_bucket",
+    "createrotary:jet_fuel_bucket",
+    "createrotary:liquid_nitrogen_bucket",
+    "createrotary:lubricant_bucket"
+  ]
+}

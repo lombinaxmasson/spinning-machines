@@ -2,13 +2,12 @@ package com.rotarycraft.addon.rotary.transmission;
 
 import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
-import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -19,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,7 +72,7 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
     @Override
     protected Component ratioLabel() {
         return Component.translatable("createrotary.transmission.cvt",
-                String.format(Locale.ROOT, "%.2fx", this.ratio()));
+                formatRatio(this.ratioIndex));
     }
 
     public InteractionResult configure(Player player, boolean invert) {
@@ -87,10 +87,14 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
             this.level.scheduleTick(this.worldPosition, this.getBlockState().getBlock(), 1,
                     TickPriority.EXTREMELY_HIGH);
         } else {
-            this.setRatioIndex((this.ratioIndex + 1) % RATIOS.length);
+            this.stepRatio(1);
         }
         player.displayClientMessage(this.ratioLabel().copy().withStyle(ChatFormatting.GREEN), true);
         return InteractionResult.SUCCESS;
+    }
+
+    private void stepRatio(int step) {
+        this.setRatioIndex(Math.floorMod(this.ratioIndex + step, RATIOS.length));
     }
 
     private void setRatioIndex(int index) {
@@ -118,24 +122,25 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
         return String.format(Locale.ROOT, "%.2fx", RATIOS[Mth.clamp(index, 0, RATIOS.length - 1)]);
     }
 
-    private static final class RatioValueBehaviour extends BlockEntityBehaviour
-            implements ValueSettingsBehaviour {
+    public static final class RatioValueBehaviour extends ScrollValueBehaviour {
 
-        private static final BehaviourType<RatioValueBehaviour> TYPE = new BehaviourType<>();
-        private final ValueBoxTransform slot = new ValueBoxTransform.Sided() {
-            @Override
-            protected Vec3 getSouthLocation() {
-                return new Vec3(0.5D, 0.5D, 1.0D);
-            }
+        public static final BehaviourType<RatioValueBehaviour> TYPE = new BehaviourType<>();
+        public static final int SCROLL_ROW = -1;
+        private final RotaryCvtBlockEntity cvt;
 
-            @Override
-            protected boolean isSideActive(BlockState state, Direction direction) {
-                return direction.getAxis() != state.getValue(DirectionalKineticBlock.FACING).getAxis();
-            }
-        };
+        private RatioValueBehaviour(RotaryCvtBlockEntity cvt) {
+            super(Component.translatable("createrotary.cvt.ratio"), cvt, new ValueBoxTransform.Sided() {
+                @Override
+                protected Vec3 getSouthLocation() {
+                    return new Vec3(0.5D, 0.5D, 1.0D);
+                }
 
-        private RatioValueBehaviour(SmartBlockEntity blockEntity) {
-            super(blockEntity);
+                @Override
+                protected boolean isSideActive(BlockState state, Direction direction) {
+                    return direction.getAxis() != state.getValue(DirectionalKineticBlock.FACING).getAxis();
+                }
+            });
+            this.cvt = cvt;
         }
 
         @Override
@@ -144,41 +149,47 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
         }
 
         @Override
-        public boolean testHit(Vec3 hit) {
-            BlockState state = this.blockEntity.getBlockState();
-            Vec3 localHit = hit.subtract(Vec3.atLowerCornerOf(this.blockEntity.getBlockPos()));
-            return this.slot.testHit(this.getWorld(), this.getPos(), state, localHit);
+        public String formatValue() {
+            return formatRatio(this.cvt.ratioIndex);
         }
 
-        @Override
-        public boolean isActive() {
-            return true;
+        public boolean supportsSide(Direction side) {
+            return side.getAxis() != this.cvt.sideA().getAxis();
         }
 
+        // The block entity already serializes the ratio under RatioIndex.
         @Override
-        public ValueBoxTransform getSlotPositioning() {
-            return this.slot;
-        }
+        public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {}
+
+        @Override
+        public void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {}
 
         @Override
         public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
-            return new ValueSettingsBoard(Component.translatable("createrotary.cvt.ratio"),
-                    RATIOS.length - 1, 1, List.of(Component.literal("Ratio")),
+            return new ValueSettingsBoard(this.label, RATIOS.length - 1, 1, List.of(this.label),
                     new ValueSettingsFormatter(value -> Component.literal(formatRatio(value.value()))));
         }
 
         @Override
         public void setValueSettings(Player player, ValueSettings valueSetting, boolean ctrlDown) {
-            if (this.blockEntity instanceof RotaryCvtBlockEntity cvt) {
-                cvt.setRatioIndex(valueSetting.value());
+            if (valueSetting.row() == SCROLL_ROW) {
+                this.cvt.stepRatio(Integer.signum(valueSetting.value()));
+            } else {
+                this.cvt.setRatioIndex(valueSetting.value());
             }
             this.playFeedbackSound(this);
         }
 
         @Override
+        public void onShortInteract(Player player, InteractionHand hand, Direction side, BlockHitResult hit) {
+            if (!this.getWorld().isClientSide && this.supportsSide(side)) {
+                this.cvt.configure(player, false);
+            }
+        }
+
+        @Override
         public ValueSettings getValueSettings() {
-            int value = this.blockEntity instanceof RotaryCvtBlockEntity cvt ? cvt.ratioIndex : 2;
-            return new ValueSettings(0, value);
+            return new ValueSettings(0, this.cvt.ratioIndex);
         }
     }
 
@@ -192,7 +203,9 @@ public class RotaryCvtBlockEntity extends RotaryRatioBlockEntity {
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        this.ratioIndex = Mth.clamp(tag.getInt("RatioIndex"), 0, RATIOS.length - 1);
+        if (tag.contains("RatioIndex")) {
+            this.ratioIndex = Mth.clamp(tag.getInt("RatioIndex"), 0, RATIOS.length - 1);
+        }
         this.inverted = tag.getBoolean("Inverted");
     }
 }

@@ -2,6 +2,7 @@ package com.rotarycraft.addon.rotary.compat.emi;
 
 import com.rotarycraft.addon.common.kinetics.RotaryMath;
 import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
+import com.rotarycraft.addon.rotary.machine.RotaryMachines;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
@@ -21,10 +22,12 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 public class RotaryEmiRecipe extends BasicEmiRecipe {
 
     private final RotaryProcessingRecipe recipe;
+    private final boolean weightedOutputs;
 
     public RotaryEmiRecipe(EmiRecipeCategory category, ResourceLocation id, RotaryProcessingRecipe recipe) {
         super(category, id, 160, 110);
         this.recipe = recipe;
+        this.weightedOutputs = recipe.getType() == RotaryMachines.OBSIDIANIZING.rawType();
 
         for (Ingredient ingredient : recipe.getIngredients()) {
             if (!ingredient.isEmpty()) {
@@ -40,11 +43,18 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
                 this.inputs.add(EmiIngredient.of(stacks));
             }
         }
-        for (ProcessingOutput output : recipe.getRollableResults()) {
+        List<ProcessingOutput> results = recipe.getRollableResults();
+        double totalWeight = this.weightedOutputs
+                ? results.stream().mapToDouble(output -> Math.max(0, output.getChance())).sum() : 1.0D;
+        for (int i = 0; i < results.size(); i++) {
+            ProcessingOutput output = results.get(i);
             EmiStack stack = EmiStack.of(output.getStack());
-            if (output.getChance() < 1.0F) {
-                stack.setChance(output.getChance());
+            float chance = output.getChance();
+            if (this.weightedOutputs) {
+                chance = results.size() == 1 || totalWeight <= 0
+                        ? (i == 0 ? 1.0F : 0.0F) : (float) (Math.max(0, chance) / totalWeight);
             }
+            stack.setChance(chance);
             this.outputs.add(stack);
         }
         for (FluidStack fluid : recipe.getFluidResults()) {
@@ -63,8 +73,16 @@ public class RotaryEmiRecipe extends BasicEmiRecipe {
         widgets.addFillingArrow(arrowX, 20, 40);
 
         int outputX = arrowX + 24;
+        int outputSpacing = this.weightedOutputs ? 22 : 18;
         for (int i = 0; i < this.outputs.size(); i++) {
-            widgets.addSlot(this.outputs.get(i), outputX + (i % 3) * 18, 18 + (i / 3) * 18);
+            EmiStack output = this.outputs.get(i);
+            int x = outputX + (i % 3) * outputSpacing;
+            int y = 18 + (i / 3) * 18;
+            widgets.addSlot(output, x, y);
+            if (this.weightedOutputs && this.outputs.size() > 1) {
+                widgets.addText(Component.literal(String.format(Locale.ROOT, "%.0f%%", output.getChance() * 100)),
+                        x, y + 20, 0x7F7F7F, false);
+            }
         }
 
         int duration = this.recipe.getProcessingDuration();

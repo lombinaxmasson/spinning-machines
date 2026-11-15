@@ -1,0 +1,16 @@
+{
+  "type": "createrotary:drying",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "create:honey",
+      "amount": 400
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:slime_ball"
+    }
+  ],
+  "processing_time": 400
+}

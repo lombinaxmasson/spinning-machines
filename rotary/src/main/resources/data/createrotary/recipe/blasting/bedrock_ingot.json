@@ -1,0 +1,30 @@
+{
+  "type": "createrotary:blasting",
+  "ingredients": [
+    {
+      "item": "createrotary:bedrock_dust"
+    },
+    {
+      "item": "createrotary:bedrock_dust"
+    },
+    {
+      "item": "createrotary:bedrock_dust"
+    },
+    {
+      "item": "createrotary:bedrock_dust"
+    },
+    {
+      "item": "createrotary:hsla_steel_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:bedrock_ingot"
+    }
+  ],
+  "processing_time": 200,
+  "rc_temperature": 1000,
+  "rc_torque": 1,
+  "rc_speed": 1,
+  "rc_curve": "linear"
+}

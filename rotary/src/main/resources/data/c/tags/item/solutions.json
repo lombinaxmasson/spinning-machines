@@ -1,0 +1,14 @@
+{
+  "values": [
+    "createrotary:coal_solution",
+    "createrotary:iron_solution",
+    "createrotary:gold_solution",
+    "createrotary:copper_solution",
+    "createrotary:redstone_solution",
+    "createrotary:lapis_solution",
+    "createrotary:diamond_solution",
+    "createrotary:emerald_solution",
+    "createrotary:quartz_solution",
+    "createrotary:zinc_solution"
+  ]
+}

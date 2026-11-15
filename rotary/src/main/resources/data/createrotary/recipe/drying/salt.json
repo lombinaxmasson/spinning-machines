@@ -1,0 +1,16 @@
+{
+  "type": "createrotary:drying",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:salt"
+    }
+  ],
+  "processing_time": 400
+}

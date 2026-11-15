@@ -29,6 +29,18 @@ public final class RotaryProfiles {
     public static final RotaryProfile REFRIGERATOR = new RotaryProfile("Refrigerator", 2048.0D, 1.0D);
     public static final RotaryProfile FE_MOTOR = new RotaryProfile("DC Electric Motor", 4.0D, 256.0D);
     public static final RotaryProfile FE_GENERATOR = new RotaryProfile("DC Generator", 4.0D, 256.0D);
+    public static final RotaryProfile WOODCUTTER = new RotaryProfile("Woodcutter", 32.0D, 256.0D);
+    public static final RotaryProfile FERTILIZER = new RotaryProfile("Fertilizer", 64.0D, 16.0D);
+    public static final RotaryProfile SPRINKLER = new RotaryProfile("Lawn Sprinkler", 0.0D, 1.0D);
+    public static final RotaryProfile COMPOSTER = new RotaryProfile("Composter", 0.0D, 1.0D);
+    public static final RotaryProfile DRYING_BED = new RotaryProfile("Drying Bed", 0.0D, 1.0D);
+    public static final RotaryProfile WETTER = new RotaryProfile("Wetter", 0.0D, 1.0D);
+    public static final RotaryProfile BEDROCK_BREAKER = new RotaryProfile("Bedrock Breaker", 16384.0D, 256.0D);
+    public static final RotaryProfile PILE_DRIVER = new RotaryProfile("Pile Driver", 8192.0D, 16.0D);
+    public static final RotaryProfile GRINDSTONE = new RotaryProfile("Grindstone", 256.0D, 64.0D);
+    public static final RotaryProfile AGGREGATOR = new RotaryProfile("Aggregator", 16.0D, 4096.0D);
+    public static final RotaryProfile MAGNETIZER = new RotaryProfile("Magnetizer", 8.0D, 2048.0D);
+    public static final RotaryProfile GAS_TANK = new RotaryProfile("Gas Tank", 1024.0D, 16.0D);
 
     private RotaryProfiles() {
     }

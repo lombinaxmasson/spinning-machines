@@ -58,7 +58,8 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
     private final IFluidHandler fluidHandler =
             new MachineFluidHandler(List.of(this.lavaTank), new FluidTank(0));
 
-    private boolean smeltable;
+    private boolean canSmelt;
+    private boolean outputBlocked;
     private int scanCooldown;
     private int temperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
     private int targetTemperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
@@ -77,8 +78,7 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
     }
 
     public boolean isOutputBlocked() {
-        return this.smeltable && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower()
-                && this.progress >= this.operationTicks() && !this.isWorkingNow();
+        return this.outputBlocked;
     }
 
     public int inputCount() {
@@ -130,18 +130,23 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
                 this.lavaTank.drain(15, IFluidHandler.FluidAction.EXECUTE);
             }
         }
-        this.temperatureCelsius = RotaryHeat.approach(this.temperatureCelsius, this.targetTemperatureCelsius);
-
-        if (--this.scanCooldown <= 0) {
-            this.scanCooldown = 10;
-            this.smeltable = this.scanSmeltable();
+        int temperature = RotaryHeat.approach(this.temperatureCelsius, this.targetTemperatureCelsius);
+        if (temperature != this.temperatureCelsius) {
+            this.temperatureCelsius = temperature;
+            this.setChanged();
         }
+
+        this.refreshSmeltingState();
         super.processServerTick();
+        if (this.scanCooldown == 0) {
+            this.refreshSmeltingState();
+            this.setWorking(this.canProcess());
+        }
     }
 
     @Override
     protected boolean canProcess() {
-        return this.smeltable && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower();
+        return this.canSmelt && this.temperatureCelsius >= SMELT_TEMPERATURE && this.hasPower();
     }
 
     @Override
@@ -169,13 +174,25 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
         return true;
     }
 
-    private boolean scanSmeltable() {
-        for (int i = 0; i < INPUT_SLOTS; i++) {
-            if (this.smeltingResult(this.inventory.getStackInSlot(i)) != null) {
-                return true;
-            }
+    private void refreshSmeltingState() {
+        if (--this.scanCooldown > 0) {
+            return;
         }
-        return false;
+        this.scanCooldown = 10;
+        this.canSmelt = false;
+        this.outputBlocked = false;
+        for (int i = 0; i < INPUT_SLOTS; i++) {
+            ItemStack result = this.smeltingResult(this.inventory.getStackInSlot(i));
+            if (result == null) {
+                continue;
+            }
+            if (this.canFit(INPUT_SLOTS + i, result)) {
+                this.canSmelt = true;
+                this.outputBlocked = false;
+                return;
+            }
+            this.outputBlocked = true;
+        }
     }
 
     private ItemStack smeltingResult(ItemStack input) {
@@ -290,6 +307,7 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
         this.lavaTank.writeToNBT(registries, lavaTag);
         tag.put("LavaTank", lavaTag);
         tag.putInt("Temperature", this.temperatureCelsius);
+        tag.putBoolean("OutputBlocked", this.outputBlocked);
     }
 
     @Override
@@ -303,6 +321,7 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
         }
         this.temperatureCelsius = tag.contains("Temperature")
                 ? tag.getInt("Temperature") : RotaryHeat.AMBIENT_CELSIUS;
+        this.outputBlocked = tag.getBoolean("OutputBlocked");
     }
 
     @Override
@@ -328,6 +347,7 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
                             this.lavaTank.getCapacity())
                     .withStyle(ChatFormatting.GOLD));
         }
+        this.addPausedProgress(tooltip::add);
         return added;
     }
 }

@@ -27,6 +27,18 @@
     "createrotary:refrigerator",
     "createrotary:distiller",
     "createrotary:obsidian",
-    "createrotary:lava_maker"
+    "createrotary:lava_maker",
+    "createrotary:woodcutter",
+    "createrotary:sprinkler",
+    "createrotary:fertilizer",
+    "createrotary:composter",
+    "createrotary:drying_bed",
+    "createrotary:wetter",
+    "createrotary:bedrock_breaker",
+    "createrotary:pile_driver",
+    "createrotary:grindstone",
+    "createrotary:aggregator",
+    "createrotary:magnetizer",
+    "createrotary:gas_tank"
   ]
 }

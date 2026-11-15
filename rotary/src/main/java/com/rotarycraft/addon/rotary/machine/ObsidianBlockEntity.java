@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,7 +38,6 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
 
     public static final int OUTPUT_SLOTS = 9;
     public static final int TANK_CAPACITY = 8000;
-    public static final int MIN_TEMPERATURE = 500;
     public static final int OBSIDIAN_MIN = 550;
     public static final int OBSIDIAN_MAX = 750;
     private static final MachineSideConfig SIDES =
@@ -62,8 +62,28 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
             new MachineFluidHandler(List.of(this.waterTank, this.lavaTank), new FluidTank(0));
 
     private int temperatureCelsius = RotaryHeat.AMBIENT_CELSIUS;
+    private RecipeManager recipeManager;
     private List<RecipeHolder<RotaryProcessingRecipe>> recipes;
     private int recipeRefresh;
+    private RotaryProcessingRecipe currentRecipe;
+    private Status status = Status.NO_RECIPE;
+
+    private enum Status {
+        NO_RECIPE("no_recipe", ChatFormatting.DARK_GRAY),
+        NEEDS_FLUID("needs_fluid", ChatFormatting.RED),
+        TOO_SLOW("too_slow", ChatFormatting.RED),
+        LOW_TORQUE("low_torque", ChatFormatting.RED),
+        OUTPUT_FULL("output_full", ChatFormatting.GOLD),
+        WORKING("working", ChatFormatting.GREEN);
+
+        private final String translationKey;
+        private final ChatFormatting color;
+
+        Status(String key, ChatFormatting color) {
+            this.translationKey = "createrotary.goggles." + key;
+            this.color = color;
+        }
+    }
 
     public ObsidianBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -86,9 +106,11 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
         return this.lavaTank;
     }
 
-    public boolean isOutputBlocked() {
-        RotaryProcessingRecipe recipe = this.selectedRecipe();
-        return this.hasPower() && recipe != null && !this.canStoreResults(recipe);
+    public Component processingStatus() {
+        Component message = this.status == Status.WORKING
+                ? Component.translatable(this.status.translationKey, Math.round(this.progressPercent() * 100.0F))
+                : Component.translatable(this.status.translationKey);
+        return message.copy().withStyle(this.status.color);
     }
 
     public IItemHandler getItemHandler(Direction side) {
@@ -104,30 +126,30 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
     @Override
     protected void processServerTick() {
         this.updateTemperature();
-        if (--this.recipeRefresh <= 0) {
-            this.refreshRecipes();
+        RecipeManager manager = this.level.getRecipeManager();
+        if (manager != this.recipeManager || --this.recipeRefresh <= 0) {
+            this.refreshRecipes(manager);
+        }
+        Status previousStatus = this.status;
+        this.status = this.checkProcessingStatus();
+        if (this.currentRecipe != null) {
+            this.duration = this.operationTicks(this.currentRecipe);
         }
         super.processServerTick();
+        if (previousStatus != this.status) {
+            this.sendData();
+        }
     }
 
     @Override
     protected boolean canProcess() {
-        if (this.temperatureCelsius < MIN_TEMPERATURE || this.lavaTank.isEmpty()) {
-            return false;
-        }
-        RotaryProcessingRecipe recipe = this.selectedRecipe();
-        return this.hasPower() && recipe != null && this.canStoreResults(recipe);
-    }
-
-    @Override
-    protected float processDuration() {
-        return this.operationTicks();
+        return this.status == Status.WORKING;
     }
 
     @Override
     protected boolean processOnce() {
-        RotaryProcessingRecipe recipe = this.selectedRecipe();
-        if (recipe == null) {
+        RotaryProcessingRecipe recipe = this.currentRecipe;
+        if (!recipe.matchesFluids(this.recipeInput())) {
             return false;
         }
         ItemStack product = this.selectOutput(recipe);
@@ -156,17 +178,15 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
             target = Math.max(target, cap);
         }
         target = Math.min(target, cap);
-        this.temperatureCelsius = RotaryHeat.approach(this.temperatureCelsius, target);
+        int temperature = RotaryHeat.approach(this.temperatureCelsius, target);
+        if (temperature != this.temperatureCelsius) {
+            this.temperatureCelsius = temperature;
+            this.setChanged();
+        }
     }
 
-    private boolean hasPower() {
-        if (!this.hasEnoughSpeed()) {
-            return false;
-        }
+    private boolean hasTorqueHeadroom() {
         float speed = Math.abs(this.getTheoreticalSpeed());
-        if (speed < 1.0E-4F) {
-            return false;
-        }
         if (StressImpact.isEnabled()) {
             float needed = RotaryMath.stressBase(this.profile()) * speed;
             float own = this.lastStressApplied * speed;
@@ -175,40 +195,51 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
         return true;
     }
 
-    private int operationTicks() {
+    private float operationTicks(RotaryProcessingRecipe recipe) {
         double radPerSec = Math.max(1.0D, Math.abs(this.getTheoreticalSpeed()) * 16.0D);
         double ticks = 600.0D - 40.0D * (Math.log(radPerSec) / Math.log(2.0D));
-        return (int) Math.max(60.0D, Math.min(600.0D, ticks));
+        int baseTicks = (int) Math.max(60.0D, Math.min(600.0D, ticks));
+        int recipeTicks = recipe.getProcessingDuration();
+        return recipeTicks > 0 ? baseTicks * (recipeTicks / 160.0F) : baseTicks;
     }
 
     @SuppressWarnings("unchecked")
-    private void refreshRecipes() {
+    private void refreshRecipes(RecipeManager manager) {
         this.recipeRefresh = 20;
-        if (this.level == null) {
-            this.recipes = List.of();
-            return;
-        }
+        this.recipeManager = manager;
         RecipeType<RotaryProcessingRecipe> type =
                 (RecipeType<RotaryProcessingRecipe>) (RecipeType<?>) RotaryMachines.OBSIDIANIZING.rawType();
-        this.recipes = this.level.getRecipeManager().getAllRecipesFor(type);
+        this.recipes = manager.getAllRecipesFor(type);
     }
 
-    private RotaryProcessingRecipe selectedRecipe() {
-        if (this.level == null) {
-            return null;
-        }
-        if (this.recipes == null) {
-            this.refreshRecipes();
-        }
-        RotaryRecipeInput input = new RotaryRecipeInput(List.of(),
+    private RotaryRecipeInput recipeInput() {
+        return new RotaryRecipeInput(List.of(),
                 List.of(this.waterTank.getFluid(), this.lavaTank.getFluid()));
+    }
+
+    private Status checkProcessingStatus() {
+        this.currentRecipe = null;
+        RotaryRecipeInput input = this.recipeInput();
+        Status result = Status.NO_RECIPE;
         for (RecipeHolder<RotaryProcessingRecipe> holder : this.recipes) {
             RotaryProcessingRecipe recipe = holder.value();
-            if (recipe.matchesTemperature(this.temperatureCelsius) && recipe.matchesFluids(input)) {
-                return recipe;
+            if (!recipe.matchesTemperature(this.temperatureCelsius)) {
+                continue;
             }
+            if (!recipe.matchesFluids(input)) {
+                result = Status.NEEDS_FLUID;
+                continue;
+            }
+            this.currentRecipe = recipe;
+            if (!this.hasEnoughSpeed()) {
+                return Status.TOO_SLOW;
+            }
+            if (!this.hasTorqueHeadroom()) {
+                return Status.LOW_TORQUE;
+            }
+            return this.canStoreResults(recipe) ? Status.WORKING : Status.OUTPUT_FULL;
         }
-        return null;
+        return result;
     }
 
     private boolean canStoreResults(RotaryProcessingRecipe recipe) {
@@ -294,6 +325,7 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
         this.lavaTank.writeToNBT(registries, lavaTag);
         tag.put("LavaTank", lavaTag);
         tag.putInt("Temperature", this.temperatureCelsius);
+        tag.putInt("ProcessingStatus", this.status.ordinal());
     }
 
     @Override
@@ -310,6 +342,9 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
         }
         this.temperatureCelsius = tag.contains("Temperature")
                 ? tag.getInt("Temperature") : RotaryHeat.AMBIENT_CELSIUS;
+        int savedStatus = tag.getInt("ProcessingStatus");
+        this.status = savedStatus >= 0 && savedStatus < Status.values().length
+                ? Status.values()[savedStatus] : Status.NO_RECIPE;
     }
 
     @Override
@@ -319,14 +354,8 @@ public class ObsidianBlockEntity extends RotaryProcessBlockEntity implements Rot
                         this.temperatureCelsius, OBSIDIAN_MIN, OBSIDIAN_MAX)
                 .withStyle(this.temperatureCelsius >= OBSIDIAN_MIN && this.temperatureCelsius <= OBSIDIAN_MAX
                         ? ChatFormatting.GREEN : ChatFormatting.RED));
-        if (this.isWorkingNow()) {
-            tooltip.add(Component.translatable("createrotary.goggles.working",
-                            Math.round(this.progressPercent() * 100.0F))
-                    .withStyle(ChatFormatting.GREEN));
-        } else if (this.isOutputBlocked()) {
-            tooltip.add(Component.translatable("createrotary.goggles.output_full")
-                    .withStyle(ChatFormatting.GOLD));
-        }
+        tooltip.add(this.processingStatus());
+        this.addPausedProgress(tooltip::add);
         addTank(tooltip, this.waterTank, ChatFormatting.GRAY);
         addTank(tooltip, this.lavaTank, ChatFormatting.GOLD);
         return added;

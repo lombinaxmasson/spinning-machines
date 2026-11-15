@@ -75,6 +75,24 @@ public final class RotaryAddon {
                     () -> RotaryMath.stressBase(RotaryProfiles.OBSIDIAN));
             BlockStressValues.IMPACTS.register(RotaryMachines.LAVA_MAKER.get(),
                     () -> RotaryMath.stressBase(RotaryProfiles.LAVA_MAKER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.WOODCUTTER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.WOODCUTTER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.FERTILIZER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.FERTILIZER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.SPRINKLER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.SPRINKLER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.COMPOSTER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.COMPOSTER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.BEDROCK_BREAKER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.BEDROCK_BREAKER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.PILE_DRIVER.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.PILE_DRIVER));
+            BlockStressValues.IMPACTS.register(RotaryMachines.GRINDSTONE.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.GRINDSTONE));
+            BlockStressValues.IMPACTS.register(RotaryMachines.AGGREGATOR.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.AGGREGATOR));
+            BlockStressValues.IMPACTS.register(RotaryMachines.GAS_TANK.get(),
+                    () -> RotaryMath.stressBase(RotaryProfiles.GAS_TANK));
             BlockStressValues.CAPACITIES.register(RotaryMachines.GAS_ENGINE.get(),
                     () -> RotaryMath.stressBase(RotaryProfiles.GAS_ENGINE));
             BlockStressValues.IMPACTS.register(RotaryTransmissions.GEARBOX.get(), () -> 1.0F);
@@ -101,6 +119,15 @@ public final class RotaryAddon {
         MachineRegistry.registerMachineCapabilities(event, RotaryMachines.BIG_FURNACE_BE.get());
         MachineRegistry.registerMachineCapabilities(event, RotaryMachines.OBSIDIAN_BE.get());
         MachineRegistry.registerMachineCapabilities(event, RotaryMachines.LAVA_MAKER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.WOODCUTTER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.SPRINKLER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.FERTILIZER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.COMPOSTER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.BEDROCK_BREAKER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.PILE_DRIVER_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.GRINDSTONE_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.AGGREGATOR_BE.get());
+        MachineRegistry.registerMachineCapabilities(event, RotaryMachines.GAS_TANK_BE.get());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryMachines.GAS_ENGINE_BE.get(),
                 (be, side) -> be.getFluidHandler(side));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, RotaryEngines.HP_GAS_ENGINE_BE.get(),
@@ -142,6 +169,15 @@ public final class RotaryAddon {
             event.accept(RotaryMachines.BIG_FURNACE_ITEM.get());
             event.accept(RotaryMachines.OBSIDIAN_ITEM.get());
             event.accept(RotaryMachines.LAVA_MAKER_ITEM.get());
+            event.accept(RotaryMachines.WOODCUTTER_ITEM.get());
+            event.accept(RotaryMachines.SPRINKLER_ITEM.get());
+            event.accept(RotaryMachines.FERTILIZER_ITEM.get());
+            event.accept(RotaryMachines.COMPOSTER_ITEM.get());
+            event.accept(RotaryMachines.BEDROCK_BREAKER_ITEM.get());
+            event.accept(RotaryMachines.PILE_DRIVER_ITEM.get());
+            event.accept(RotaryMachines.GRINDSTONE_ITEM.get());
+            event.accept(RotaryMachines.AGGREGATOR_ITEM.get());
+            event.accept(RotaryMachines.GAS_TANK_ITEM.get());
             event.accept(RotaryHeatSources.HEATER_ITEM.get());
             event.accept(RotaryHeatSources.FRICTION_HEATER_ITEM.get());
             event.accept(RotaryHeatSources.IGNITER_ITEM.get());
@@ -159,6 +195,11 @@ public final class RotaryAddon {
             event.accept(RotaryMaterials.STEEL_GEAR.get());
             event.accept(RotaryMaterials.ANTHRACITE.get());
             event.accept(RotaryMaterials.DRY_ICE.get());
+            event.accept(RotaryMaterials.YEAST.get());
+            event.accept(RotaryMaterials.COMPOST.get());
+            event.accept(RotaryMaterials.SALT.get());
+            event.accept(RotaryMaterials.BEDROCK_DUST.get());
+            event.accept(RotaryMaterials.BEDROCK_INGOT.get());
             for (RotaryOres.OreKind kind : RotaryOres.KINDS) {
                 for (var item : kind.products()) {
                     event.accept(item.get());

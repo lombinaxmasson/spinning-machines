@@ -45,7 +45,10 @@ public class RotaryProcessingRecipe extends ProcessingRecipe<RotaryRecipeInput, 
     }
 
     public boolean matchesFluids(RotaryRecipeInput input) {
-        List<FluidStack> available = new ArrayList<>(input.fluids());
+        List<FluidStack> available = new ArrayList<>();
+        for (FluidStack stack : input.fluids()) {
+            available.add(stack.copy());
+        }
         for (SizedFluidIngredient ingredient : this.fluidIngredients) {
             boolean matched = false;
             for (int i = 0; i < available.size(); i++) {

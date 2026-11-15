@@ -1,0 +1,18 @@
+{
+  "type": "createrotary:compacting",
+  "ingredients": [
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:anthracite"
+    }
+  ],
+  "heat_requirement": "heated",
+  "processing_time": 200,
+  "rc_torque": 4096,
+  "rc_speed": 1,
+  "rc_curve": "fixed"
+}

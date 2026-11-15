@@ -1,9 +1,12 @@
 package com.rotarycraft.addon.common.machine;
 
 import com.rotarycraft.addon.common.kinetics.RotaryKineticBlockEntity;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,8 +39,8 @@ public abstract class RotaryProcessBlockEntity extends RotaryKineticBlockEntity 
     }
 
     protected void processServerTick() {
+        float previousProgress = this.progress;
         boolean active = false;
-        boolean blocked = false;
         if (this.canProcess()) {
             float step = this.progressPerTick();
             if (step > 0.0F) {
@@ -49,15 +52,14 @@ public abstract class RotaryProcessBlockEntity extends RotaryKineticBlockEntity 
                     if (!this.processOnce()) {
                         this.progress = processDuration;
                         active = false;
-                        blocked = true;
                         break;
                     }
                     this.progress -= processDuration;
                 }
             }
         }
-        if (!active && !blocked && this.progress > 0.0F) {
-            this.progress = Math.max(0.0F, this.progress - 1.0F);
+        if (this.progress != previousProgress) {
+            this.setChanged();
         }
         this.setWorking(active);
     }
@@ -67,6 +69,7 @@ public abstract class RotaryProcessBlockEntity extends RotaryKineticBlockEntity 
             return;
         }
         this.working = working;
+        this.setChanged();
         this.onWorkingStateChanged();
     }
 
@@ -81,6 +84,14 @@ public abstract class RotaryProcessBlockEntity extends RotaryKineticBlockEntity 
 
     public float progressPercent() {
         return Mth.clamp(this.progress / Math.max(1.0F, this.processDuration()), 0.0F, 1.0F);
+    }
+
+    public void addPausedProgress(Consumer<Component> tooltip) {
+        if (!this.working && this.progress > 0.0F) {
+            tooltip.accept(Component.translatable("createrotary.goggles.paused_progress",
+                            Math.round(this.progressPercent() * 100.0F))
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 
     @Override

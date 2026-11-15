@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "createrotary:block/pile_driver", "x": 180 },
+    "facing=up": { "model": "createrotary:block/pile_driver" },
+    "facing=north": { "model": "createrotary:block/pile_driver", "x": 90 },
+    "facing=south": { "model": "createrotary:block/pile_driver", "x": 90, "y": 180 },
+    "facing=west": { "model": "createrotary:block/pile_driver", "x": 90, "y": 270 },
+    "facing=east": { "model": "createrotary:block/pile_driver", "x": 90, "y": 90 }
+  }
+}

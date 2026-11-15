@@ -1,0 +1,15 @@
+{
+  "type": "createrotary:composting",
+  "ingredients": [
+    {
+      "item": "minecraft:moss_block"
+    }
+  ],
+  "results": [
+    {
+      "id": "createrotary:compost",
+      "count": 1
+    }
+  ],
+  "processing_time": 100
+}

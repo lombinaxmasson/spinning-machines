@@ -1,0 +1,19 @@
+{
+  "type": "createrotary:wetting",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "createrotary:jet_fuel",
+      "amount": 20
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:netherrack"
+    }
+  ],
+  "processing_time": 80
+}
