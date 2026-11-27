@@ -27,4 +27,4 @@ The first build downloads Create, Ponder, Flywheel and Registrate from `maven.cr
 
 - Machine block models reference Create's block textures (`create:block/...`) at runtime. The mod jar does not bundle those textures; Create must be installed or the machines render with missing textures.
 - Item icons are currently absent and render as the purple-black missing texture until they are redrawn.
-- Status: early development.
+- Status: early development, not actively maintained.
