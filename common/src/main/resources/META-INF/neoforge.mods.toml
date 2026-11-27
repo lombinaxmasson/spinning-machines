@@ -5,8 +5,8 @@ license="All Rights Reserved"
 [[mods]]
 modId="createrotarycommon"
 version="0.1.0"
-displayName="Create Rotary Common"
-description='''Shared kinetics library for Create: RotaryCraft and Create: ReactorCraft.'''
+displayName="Spinning Machines Core"
+description='''Shared kinetics library for Create: Spinning Machines and Mo' Spinning Machines.'''
 
 [[dependencies.createrotarycommon]]
     modId="neoforge"
