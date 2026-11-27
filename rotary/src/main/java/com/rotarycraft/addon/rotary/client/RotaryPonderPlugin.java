@@ -45,8 +45,6 @@ public class RotaryPonderPlugin implements PonderPlugin {
                 .setValue(RotaryWormBlock.OUTPUT, Direction.SOUTH), 64.0F, "Worm Drive");
         addSimple(helper, "hp_gas_engine", RotaryEngines.HP_GAS_ENGINE.get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.UP), 64.0F, "High-Performance Gas Engine");
-        addSimple(helper, "wind_engine", RotaryEngines.WIND_ENGINE.get().defaultBlockState()
-                .setValue(DirectionalKineticBlock.FACING, Direction.UP), 64.0F, "Wind Engine");
         addSimple(helper, "micro_turbine", RotaryEngines.MICRO_TURBINE.get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.UP), 256.0F, "Micro Turbine");
         addSimple(helper, "jet_engine", RotaryEngines.JET_ENGINE.get().defaultBlockState()
@@ -74,11 +72,6 @@ public class RotaryPonderPlugin implements PonderPlugin {
         addFluid(helper, "lava_maker", RotaryMachines.LAVA_MAKER.get().defaultBlockState()
                         .setValue(DirectionalKineticBlock.FACING, Direction.UP), 16.0F, "Lava Maker",
                 "Melts stone, cobblestone, netherrack and stone bricks into lava");
-        addCustom(helper, "woodcutter", RotaryMachines.WOODCUTTER.get().defaultBlockState()
-                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 16.0F, "Woodcutter",
-                "Place the shaft away from the tree; the machine scans the opposite face",
-                "It cuts connected logs and leaves and collects the drops",
-                "Saplings in the input slot replant the tree at its base");
         addCustom(helper, "sprinkler", RotaryMachines.SPRINKLER.get().defaultBlockState()
                         .setValue(DirectionalKineticBlock.FACING, Direction.UP), 0.0F, "Lawn Sprinkler",
                 "Pipe water in; the Sprinkler needs no shaft",
@@ -109,31 +102,16 @@ public class RotaryPonderPlugin implements PonderPlugin {
                 "Place the shaft on the back and aim the working face at bedrock",
                 "It grinds the block in 16 stages and produces bedrock dust",
                 "Smelt bedrock dust with HSLA steel in the Blast Furnace");
-        addCustom(helper, "pile_driver", RotaryMachines.PILE_DRIVER.get().defaultBlockState()
-                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 1.0F, "Pile Driver",
-                "The Pile Driver works on the 3x3 area below it, one layer at a time",
-                "Stone becomes cobblestone and stone bricks become cracked",
-                "It stops when it hits bedrock; collect drops from the output slots");
         addCustom(helper, "grindstone", RotaryMachines.GRINDSTONE.get().defaultBlockState()
                         .setValue(DirectionalKineticBlock.FACING, Direction.UP), 4.0F, "Grindstone",
                 "Right-click a damaged tool into the Grindstone and pipe water in",
                 "It repairs one durability per 100 mB of water",
                 "Right-click with an empty hand to take the finished tool");
-        addCustom(helper, "aggregator", RotaryMachines.AGGREGATOR.get().defaultBlockState()
-                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 256.0F, "Aggregator",
-                "The Aggregator condenses water from humid air while powered",
-                "Humid biomes and higher speed produce more water",
-                "Keep it below 100 °C or it stops working");
         addCustom(helper, "magnetizer", RotaryMachines.MAGNETIZER.block().get().defaultBlockState()
                         .setValue(DirectionalKineticBlock.FACING, Direction.UP), 128.0F, "Magnetizer",
                 "Power the Magnetizer with a shaft and insert an item",
                 "Iron blocks become lodestone and compasses become recovery compasses",
                 "Check the recipe viewer for the required speed");
-        addCustom(helper, "gas_tank", RotaryMachines.GAS_TANK.get().defaultBlockState()
-                        .setValue(DirectionalKineticBlock.FACING, Direction.UP), 1.0F, "Gas Tank",
-                "The Gas Tank stores up to 1,000,000 mB of any fluid",
-                "It needs rotational power to accept fluid; draining always works",
-                "Use buckets or pipes on any non-shaft side");
 
         ResourceLocation gasEngine = ResourceLocation.fromNamespaceAndPath(RotaryAddon.MOD_ID, "gas_engine");
         helper.addStoryBoard(gasEngine, MACHINE_SCHEMATIC, RotaryPonderScenes::gasEngine);

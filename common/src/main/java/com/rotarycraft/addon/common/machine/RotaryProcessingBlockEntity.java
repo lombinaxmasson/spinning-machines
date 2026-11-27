@@ -21,18 +21,23 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
+public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity implements RotaryMenuHolder {
 
     private static final int MAX_PROGRESS_FACTOR = 64;
 
@@ -177,6 +182,148 @@ public class RotaryProcessingBlockEntity extends RotaryProcessBlockEntity {
     public IFluidHandler getFluidHandler(Direction side) {
         Direction facing = this.getBlockState().getValue(DirectionalKineticBlock.FACING);
         return MachineSides.fluids(facing, side, (MachineFluidHandler) this.fluidHandler, this.spec.sideConfig());
+    }
+
+    public ItemInteractionResult tryInsertItem(Player player, InteractionHand hand, Direction side) {
+        IItemHandler handler = this.getItemHandler(side);
+        if (handler == null) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        if (held.isEmpty() || held.getCapability(Capabilities.FluidHandler.ITEM) != null
+                || !this.acceptsItem(held)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (this.level == null || this.level.isClientSide) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            if (!handler.isItemValid(slot, held)) {
+                continue;
+            }
+            ItemStack remainder = handler.insertItem(slot, held.copy(), true);
+            int moved = held.getCount() - remainder.getCount();
+            if (moved <= 0) {
+                continue;
+            }
+            handler.insertItem(slot, held.copyWithCount(moved), false);
+            if (!player.getAbilities().instabuild) {
+                held.shrink(moved);
+            }
+            return ItemInteractionResult.SUCCESS;
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    public boolean tryExtractOutput(Player player, Direction side) {
+        IItemHandler handler = this.getItemHandler(side);
+        if (handler == null) {
+            return false;
+        }
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            ItemStack simulated = handler.extractItem(slot, Integer.MAX_VALUE, true);
+            if (simulated.isEmpty()) {
+                continue;
+            }
+            ItemStack extracted = handler.extractItem(slot, simulated.getCount(), false);
+            if (extracted.isEmpty()) {
+                continue;
+            }
+            if (!player.getInventory().add(extracted)) {
+                player.drop(extracted, false);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public boolean hasExtractableOutput(Direction side) {
+        IItemHandler handler = this.getItemHandler(side);
+        if (handler == null) {
+            return false;
+        }
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+            if (!handler.extractItem(slot, Integer.MAX_VALUE, true).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean tryExtractAllOutputs(Player player) {
+        boolean extractedAny = false;
+        for (int slot = 0; slot < this.inventory.getSlots(); slot++) {
+            if (!this.inventory.mode(slot).canExtract()) {
+                continue;
+            }
+            ItemStack extracted = this.inventory.extractItem(slot, Integer.MAX_VALUE, false);
+            if (extracted.isEmpty()) {
+                continue;
+            }
+            if (!player.getInventory().add(extracted)) {
+                player.drop(extracted, false);
+            }
+            extractedAny = true;
+        }
+        return extractedAny;
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean acceptsItem(ItemStack stack) {
+        if (this.level == null || this.spec.inputSlots() <= 0) {
+            return false;
+        }
+        RecipeType<RotaryProcessingRecipe> type =
+                (RecipeType<RotaryProcessingRecipe>) (RecipeType<?>) this.spec.recipeType().rawType();
+        for (RecipeHolder<RotaryProcessingRecipe> holder
+                : this.level.getRecipeManager().getAllRecipesFor(type)) {
+            for (Ingredient ingredient : holder.value().getIngredients()) {
+                if (ingredient.test(stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public IItemHandler menuInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    public int menuInputSlots() {
+        return this.spec.inputSlots();
+    }
+
+    @Override
+    public int menuOutputSlots() {
+        return this.spec.outputSlots();
+    }
+
+    @Override
+    public String menuKind() {
+        return this.spec.id().getPath();
+    }
+
+    @Override
+    public int menuValue(int index) {
+        return switch (index) {
+            case 0 -> Math.round(this.progressPercent() * 100.0F);
+            case 1 -> this.temperatureCelsius;
+            case 2 -> this.working ? 1 : 0;
+            default -> this.requiredTemperatureCelsius;
+        };
+    }
+
+    @Override
+    public BlockPos menuPos() {
+        return this.worldPosition;
+    }
+
+    @Override
+    public Component menuTitle() {
+        return this.getBlockState().getBlock().getName();
     }
 
     @Override

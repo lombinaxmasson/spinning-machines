@@ -6,9 +6,7 @@ import com.rotarycraft.addon.rotary.RotaryAddon;
 import com.rotarycraft.addon.rotary.agriculture.ComposterBlockEntity;
 import com.rotarycraft.addon.rotary.agriculture.FertilizerBlockEntity;
 import com.rotarycraft.addon.rotary.agriculture.SprinklerBlockEntity;
-import com.rotarycraft.addon.rotary.agriculture.WoodcutterBlockEntity;
 import com.rotarycraft.addon.rotary.engine.RotaryFuelEngineBlockEntity;
-import com.rotarycraft.addon.rotary.engine.RotaryWindEngineBlockEntity;
 import com.rotarycraft.addon.rotary.heat.RotaryHeatSourceBlockEntity;
 import com.rotarycraft.addon.rotary.machine.BigFurnaceBlockEntity;
 import com.rotarycraft.addon.rotary.machine.GasEngineBlockEntity;
@@ -16,11 +14,8 @@ import com.rotarycraft.addon.rotary.machine.LavaMakerBlockEntity;
 import com.rotarycraft.addon.rotary.machine.ObsidianBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeGeneratorBlockEntity;
 import com.rotarycraft.addon.rotary.power.RotaryFeMotorBlockEntity;
-import com.rotarycraft.addon.rotary.special.AggregatorBlockEntity;
 import com.rotarycraft.addon.rotary.special.BedrockBreakerBlockEntity;
-import com.rotarycraft.addon.rotary.special.GasTankBlockEntity;
 import com.rotarycraft.addon.rotary.special.GrindstoneBlockEntity;
-import com.rotarycraft.addon.rotary.special.PileDriverBlockEntity;
 import com.rotarycraft.addon.rotary.transmission.RotaryRatioBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -108,16 +103,6 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
             if (engine.spec().needsCoolant()) {
                 addTank(tooltip, "createrotary.goggles.coolant", engine.coolantTank());
             }
-        } else if (accessor.getBlockEntity() instanceof RotaryWindEngineBlockEntity engine) {
-            tooltip.add(Component.translatable("createrotary.goggles.engine",
-                            Component.translatable("createrotary.engine."
-                                    + (engine.isEnabledNow() ? "enabled" : "disabled")),
-                            engine.isRunningNow()
-                                    ? Component.translatable("createrotary.goggles.running")
-                                    : Component.translatable("createrotary.goggles.stopped"))
-                    .withStyle(engine.isRunningNow() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-            tooltip.add(Component.translatable("createrotary.jade.output", Math.round(engine.outputRpm()))
-                    .withStyle(ChatFormatting.GRAY));
         } else if (accessor.getBlockEntity() instanceof RotaryFeMotorBlockEntity motor) {
             tooltip.add(Component.translatable("createrotary.goggles.fe_motor",
                             motor.isRunningNow() ? Component.translatable("createrotary.goggles.running")
@@ -134,8 +119,6 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
                     .withStyle(generator.canGenerate() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
         } else if (accessor.getBlockEntity() instanceof RotaryRatioBlockEntity ratio) {
             ratio.addRatioTooltip(tooltip::add);
-        } else if (accessor.getBlockEntity() instanceof WoodcutterBlockEntity woodcutter) {
-            woodcutter.addStatusTooltip(tooltip::add);
         } else if (accessor.getBlockEntity() instanceof SprinklerBlockEntity sprinkler) {
             sprinkler.addStatusTooltip(tooltip::add);
         } else if (accessor.getBlockEntity() instanceof FertilizerBlockEntity fertilizer) {
@@ -144,14 +127,8 @@ public enum RotaryMachineJadeProvider implements IBlockComponentProvider {
             composter.addStatusTooltip(tooltip::add);
         } else if (accessor.getBlockEntity() instanceof BedrockBreakerBlockEntity breaker) {
             breaker.addStatusTooltip(tooltip::add);
-        } else if (accessor.getBlockEntity() instanceof PileDriverBlockEntity pileDriver) {
-            pileDriver.addStatusTooltip(tooltip::add);
         } else if (accessor.getBlockEntity() instanceof GrindstoneBlockEntity grindstone) {
             grindstone.addStatusTooltip(tooltip::add);
-        } else if (accessor.getBlockEntity() instanceof AggregatorBlockEntity aggregator) {
-            aggregator.addStatusTooltip(tooltip::add);
-        } else if (accessor.getBlockEntity() instanceof GasTankBlockEntity gasTank) {
-            gasTank.addStatusTooltip(tooltip::add);
         }
     }
 

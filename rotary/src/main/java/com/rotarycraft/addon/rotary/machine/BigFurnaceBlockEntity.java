@@ -8,6 +8,7 @@ import com.rotarycraft.addon.common.machine.MachineInventory;
 import com.rotarycraft.addon.common.machine.MachineSideConfig;
 import com.rotarycraft.addon.common.machine.MachineSides;
 import com.rotarycraft.addon.common.machine.RotaryItemFluidAccess;
+import com.rotarycraft.addon.common.machine.RotaryMenuHolder;
 import com.rotarycraft.addon.common.machine.RotaryProcessBlockEntity;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
@@ -32,7 +33,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements RotaryItemFluidAccess {
+public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity
+        implements RotaryItemFluidAccess, RotaryMenuHolder {
 
     public static final int INPUT_SLOTS = 18;
     public static final int OUTPUT_SLOTS = 18;
@@ -108,6 +110,46 @@ public class BigFurnaceBlockEntity extends RotaryProcessBlockEntity implements R
     private void onInventoryChanged() {
         this.scanCooldown = 0;
         this.setChanged();
+    }
+
+    @Override
+    public IItemHandler menuInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    public int menuInputSlots() {
+        return INPUT_SLOTS;
+    }
+
+    @Override
+    public int menuOutputSlots() {
+        return OUTPUT_SLOTS;
+    }
+
+    @Override
+    public String menuKind() {
+        return "big_furnace";
+    }
+
+    @Override
+    public int menuValue(int index) {
+        return switch (index) {
+            case 0 -> Math.round(this.progressPercent() * 100.0F);
+            case 1 -> this.temperatureCelsius;
+            case 2 -> this.isWorkingNow() ? 1 : 0;
+            default -> SMELT_TEMPERATURE;
+        };
+    }
+
+    @Override
+    public BlockPos menuPos() {
+        return this.worldPosition;
+    }
+
+    @Override
+    public Component menuTitle() {
+        return this.getBlockState().getBlock().getName();
     }
 
     public IItemHandler getItemHandler(Direction side) {

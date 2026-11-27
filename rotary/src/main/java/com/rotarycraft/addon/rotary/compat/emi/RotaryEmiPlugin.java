@@ -55,11 +55,6 @@ public class RotaryEmiPlugin implements EmiPlugin {
         addExtraCategory(registry, RotaryMachines.COMPOSTING, RotaryMachines.COMPOSTER_ITEM.get());
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(RotaryMachines.BIG_FURNACE_ITEM.get()));
 
-        addInfo(registry, "woodcutter_info", RotaryMachines.WOODCUTTER_ITEM.get(),
-                List.of(EmiStack.of(Items.OAK_LOG), EmiStack.of(Items.OAK_LEAVES),
-                        EmiStack.of(Items.OAK_SAPLING)),
-                "createrotary.emi.woodcutter.line1", "createrotary.emi.woodcutter.line2",
-                "createrotary.emi.woodcutter.line3");
         addInfo(registry, "sprinkler_info", RotaryMachines.SPRINKLER_ITEM.get(),
                 List.of(EmiStack.of(Fluids.WATER, 1000), EmiStack.of(Items.WHEAT_SEEDS),
                         EmiStack.of(Items.WHEAT)),
@@ -74,23 +69,10 @@ public class RotaryEmiPlugin implements EmiPlugin {
                 List.of(EmiStack.of(Items.BEDROCK), EmiStack.of(RotaryMaterials.BEDROCK_DUST.get())),
                 "createrotary.emi.bedrock_breaker.line1", "createrotary.emi.bedrock_breaker.line2",
                 "createrotary.emi.bedrock_breaker.line3");
-        addInfo(registry, "pile_driver_info", RotaryMachines.PILE_DRIVER_ITEM.get(),
-                List.of(EmiStack.of(Items.STONE), EmiStack.of(Items.COBBLESTONE),
-                        EmiStack.of(Items.STONE_BRICKS), EmiStack.of(Items.CRACKED_STONE_BRICKS)),
-                "createrotary.emi.pile_driver.line1", "createrotary.emi.pile_driver.line2",
-                "createrotary.emi.pile_driver.line3");
         addInfo(registry, "grindstone_info", RotaryMachines.GRINDSTONE_ITEM.get(),
                 List.of(EmiStack.of(Items.IRON_PICKAXE), EmiStack.of(Fluids.WATER, 1000)),
                 "createrotary.emi.grindstone.line1", "createrotary.emi.grindstone.line2",
                 "createrotary.emi.grindstone.line3");
-        addInfo(registry, "aggregator_info", RotaryMachines.AGGREGATOR_ITEM.get(),
-                List.of(EmiStack.of(Fluids.WATER, 1000)),
-                "createrotary.emi.aggregator.line1", "createrotary.emi.aggregator.line2",
-                "createrotary.emi.aggregator.line3");
-        addInfo(registry, "gas_tank_info", RotaryMachines.GAS_TANK_ITEM.get(),
-                List.of(EmiStack.of(Fluids.WATER, 1000), EmiStack.of(Items.BUCKET)),
-                "createrotary.emi.gas_tank.line1", "createrotary.emi.gas_tank.line2",
-                "createrotary.emi.gas_tank.line3");
         addInfo(registry, "engines_info", RotaryMachines.GAS_ENGINE_ITEM.get(),
                 List.of(EmiStack.of(RotaryMachines.GAS_ENGINE_ITEM.get()),
                         EmiStack.of(RotaryEngines.HP_GAS_ENGINE_ITEM.get()),

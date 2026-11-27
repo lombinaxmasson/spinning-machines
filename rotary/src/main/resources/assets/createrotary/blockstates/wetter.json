@@ -1,10 +1,25 @@
 {
   "variants": {
-    "facing=down": { "model": "createrotary:block/wetter", "x": 180 },
-    "facing=up": { "model": "createrotary:block/wetter" },
-    "facing=north": { "model": "createrotary:block/wetter", "x": 90 },
-    "facing=south": { "model": "createrotary:block/wetter", "x": 90, "y": 180 },
-    "facing=west": { "model": "createrotary:block/wetter", "x": 90, "y": 270 },
-    "facing=east": { "model": "createrotary:block/wetter", "x": 90, "y": 90 }
+    "facing=north": {
+      "model": "createrotary:block/redrawn/wetter/wetter"
+    },
+    "facing=east": {
+      "model": "createrotary:block/redrawn/wetter/wetter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrotary:block/redrawn/wetter/wetter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrotary:block/redrawn/wetter/wetter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrotary:block/redrawn/wetter/wetter"
+    },
+    "facing=down": {
+      "model": "createrotary:block/redrawn/wetter/wetter"
+    }
   }
 }

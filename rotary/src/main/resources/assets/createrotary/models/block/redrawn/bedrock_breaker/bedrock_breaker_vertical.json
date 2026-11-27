@@ -1,0 +1,7 @@
+{
+  "parent": "createrotary:block/redrawn/bedrock_breaker/bedrock_breaker",
+  "transform": {
+    "origin": "corner",
+    "rotation": { "y": -90 }
+  }
+}

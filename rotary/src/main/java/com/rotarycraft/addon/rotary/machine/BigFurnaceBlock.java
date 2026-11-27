@@ -43,12 +43,17 @@ public class BigFurnaceBlock extends RotaryMachineBlock<BigFurnaceBlockEntity> {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hitResult) {
+        if (!(level.getBlockEntity(pos) instanceof BigFurnaceBlockEntity be)) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        return this.onBlockEntityUse(level, pos, be ->
-                be.getItemHandler(hitResult.getDirection()) != null && be.tryExtractOutput(player)
-                        ? InteractionResult.SUCCESS : InteractionResult.PASS);
+        if (player.isShiftKeyDown()) {
+            return be.tryExtractOutput(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+        player.openMenu(be, pos);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

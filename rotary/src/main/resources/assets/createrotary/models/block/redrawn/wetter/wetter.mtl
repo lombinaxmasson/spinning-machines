@@ -1,0 +1,17 @@
+newmtl andesite_funnel_frame
+map_Kd #andesite_funnel_frame
+
+newmtl axis
+map_Kd #axis
+
+newmtl axis_top
+map_Kd #axis_top
+
+newmtl framed_glass
+map_Kd #framed_glass
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top

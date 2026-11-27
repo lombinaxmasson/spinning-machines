@@ -181,6 +181,11 @@ public final class MachineRegistry {
             MachineSideConfig config = this.sideConfig != null ? this.sideConfig
                     : MachineSideConfig.defaults(this.inputSlots, this.outputSlots,
                             inputTankCount, outputTankCount, this.noShaft);
+            if (!this.noShaft && (config.itemSlots(MachineFace.FRONT).length > 0
+                    || config.fluidTanks(MachineFace.FRONT).length > 0)) {
+                throw new IllegalStateException("Machine '" + this.name
+                        + "' exposes item or fluid IO on its shaft face");
+            }
             MachineSpec spec = new MachineSpec(id, this.profile, this.recipeType,
                     this.inputSlots, this.outputSlots, inputTanks, this.outputTankCapacity,
                     this.defaultDurationTicks, this.noShaft, config);

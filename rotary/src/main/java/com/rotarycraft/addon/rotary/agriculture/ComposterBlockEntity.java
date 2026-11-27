@@ -6,6 +6,7 @@ import com.rotarycraft.addon.common.machine.MachineInventory;
 import com.rotarycraft.addon.common.machine.MachineSideConfig;
 import com.rotarycraft.addon.common.machine.MachineSides;
 import com.rotarycraft.addon.common.machine.RotaryItemFluidAccess;
+import com.rotarycraft.addon.common.machine.RotaryMenuHolder;
 import com.rotarycraft.addon.common.machine.RotaryProcessBlockEntity;
 import com.rotarycraft.addon.common.recipe.RotaryProcessingRecipe;
 import com.rotarycraft.addon.rotary.machine.RotaryMachines;
@@ -33,7 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class ComposterBlockEntity extends RotaryProcessBlockEntity implements RotaryItemFluidAccess {
+public class ComposterBlockEntity extends RotaryProcessBlockEntity
+        implements RotaryItemFluidAccess, RotaryMenuHolder {
 
     public static final int COMPOSTABLE_SLOT = 0;
     public static final int YEAST_SLOT = 1;
@@ -98,6 +100,46 @@ public class ComposterBlockEntity extends RotaryProcessBlockEntity implements Ro
                 ? Component.translatable(this.status.translationKey, Math.round(this.progressPercent() * 100.0F))
                 : Component.translatable(this.status.translationKey);
         return message.copy().withStyle(this.status.color);
+    }
+
+    @Override
+    public IItemHandler menuInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    public int menuInputSlots() {
+        return 2;
+    }
+
+    @Override
+    public int menuOutputSlots() {
+        return 1;
+    }
+
+    @Override
+    public String menuKind() {
+        return "composter";
+    }
+
+    @Override
+    public int menuValue(int index) {
+        return switch (index) {
+            case 0 -> Math.round(this.progressPercent() * 100.0F);
+            case 1 -> this.temperatureCelsius;
+            case 2 -> this.inventory.getStackInSlot(YEAST_SLOT).getCount();
+            default -> this.isWorkingNow() ? 1 : 0;
+        };
+    }
+
+    @Override
+    public BlockPos menuPos() {
+        return this.worldPosition;
+    }
+
+    @Override
+    public Component menuTitle() {
+        return this.getBlockState().getBlock().getName();
     }
 
     @Override

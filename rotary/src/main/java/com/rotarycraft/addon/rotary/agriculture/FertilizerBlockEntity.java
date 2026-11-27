@@ -8,6 +8,7 @@ import com.rotarycraft.addon.common.machine.MachineIoMode;
 import com.rotarycraft.addon.common.machine.MachineSideConfig;
 import com.rotarycraft.addon.common.machine.MachineSides;
 import com.rotarycraft.addon.common.machine.RotaryItemFluidAccess;
+import com.rotarycraft.addon.common.machine.RotaryMenuHolder;
 import com.rotarycraft.addon.common.machine.RotaryProcessBlockEntity;
 import com.rotarycraft.addon.rotary.machine.RotaryProfiles;
 import com.rotarycraft.addon.rotary.material.RotaryMaterials;
@@ -37,7 +38,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class FertilizerBlockEntity extends RotaryProcessBlockEntity implements RotaryItemFluidAccess {
+public class FertilizerBlockEntity extends RotaryProcessBlockEntity
+        implements RotaryItemFluidAccess, RotaryMenuHolder {
 
     public static final int INPUT_SLOTS = 18;
     public static final int WATER_CAPACITY = 6000;
@@ -92,6 +94,46 @@ public class FertilizerBlockEntity extends RotaryProcessBlockEntity implements R
             }
         }
         return count;
+    }
+
+    @Override
+    public IItemHandler menuInventory() {
+        return this.inventory;
+    }
+
+    @Override
+    public int menuInputSlots() {
+        return INPUT_SLOTS;
+    }
+
+    @Override
+    public int menuOutputSlots() {
+        return 0;
+    }
+
+    @Override
+    public String menuKind() {
+        return "fertilizer";
+    }
+
+    @Override
+    public int menuValue(int index) {
+        return switch (index) {
+            case 0 -> this.currentRange();
+            case 1 -> this.waterTank.getFluidAmount();
+            case 2 -> this.fertilizerCount();
+            default -> this.isWorkingNow() ? 1 : 0;
+        };
+    }
+
+    @Override
+    public BlockPos menuPos() {
+        return this.worldPosition;
+    }
+
+    @Override
+    public Component menuTitle() {
+        return this.getBlockState().getBlock().getName();
     }
 
     @Override

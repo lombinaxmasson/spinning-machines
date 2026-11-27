@@ -1,0 +1,8 @@
+newmtl copper_underside
+map_Kd #copper_underside
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top

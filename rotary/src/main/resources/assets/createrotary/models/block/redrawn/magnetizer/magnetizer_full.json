@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "model": "createrotary:models/block/redrawn/magnetizer/magnetizer_full.obj",
+  "textures": {
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "copper_underside": "create:block/copper_underside",
+    "dark_metal_block": "create:block/dark_metal_block",
+    "andesite_funnel_frame": "create:block/funnel/andesite_funnel_frame",
+    "gearbox": "create:block/gearbox",
+    "industrial_iron_block": "create:block/industrial_iron_block",
+    "industrial_iron_block_top": "create:block/industrial_iron_block_top",
+    "particle": "create:block/axis"
+  }
+}

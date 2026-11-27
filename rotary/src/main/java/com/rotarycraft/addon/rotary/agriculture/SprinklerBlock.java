@@ -4,13 +4,11 @@ import com.rotarycraft.addon.common.machine.FluidItemInteraction;
 import com.rotarycraft.addon.common.machine.RotaryMachineBlock;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,8 +24,8 @@ public class SprinklerBlock extends RotaryMachineBlock<SprinklerBlockEntity> {
     }
 
     @Override
-    public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return false;
+    protected boolean noShaft() {
+        return true;
     }
 
     @Override

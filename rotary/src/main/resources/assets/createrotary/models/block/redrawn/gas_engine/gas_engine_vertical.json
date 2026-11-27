@@ -1,0 +1,7 @@
+{
+  "parent": "createrotary:block/redrawn/gas_engine/gas_engine",
+  "transform": {
+    "origin": "corner",
+    "rotation": { "y": -90 }
+  }
+}

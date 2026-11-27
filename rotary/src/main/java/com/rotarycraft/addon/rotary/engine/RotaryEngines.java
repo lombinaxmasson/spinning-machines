@@ -69,15 +69,6 @@ public final class RotaryEngines {
                             pos, state, JET_ENGINE_SPEC), JET_ENGINE.get())
                     .build(null));
 
-    public static final DeferredHolder<Block, RotaryWindEngineBlock> WIND_ENGINE = BLOCKS.register(
-            "wind_engine", () -> new RotaryWindEngineBlock(properties()));
-    public static final DeferredHolder<Item, BlockItem> WIND_ENGINE_ITEM = ITEMS.register(
-            "wind_engine", () -> new BlockItem(WIND_ENGINE.get(), new Item.Properties()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotaryWindEngineBlockEntity>> WIND_ENGINE_BE =
-            BLOCK_ENTITIES.register("wind_engine", () -> BlockEntityType.Builder
-                    .of((pos, state) -> new RotaryWindEngineBlockEntity(RotaryEngines.WIND_ENGINE_BE.get(), pos, state), WIND_ENGINE.get())
-                    .build(null));
-
     private RotaryEngines() {
     }
 

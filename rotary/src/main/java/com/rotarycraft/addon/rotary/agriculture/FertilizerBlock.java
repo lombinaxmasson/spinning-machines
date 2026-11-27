@@ -5,6 +5,7 @@ import com.rotarycraft.addon.common.machine.RotaryMachineBlock;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,19 @@ public class FertilizerBlock extends RotaryMachineBlock<FertilizerBlockEntity> {
                     ? ItemInteractionResult.SUCCESS
                     : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         });
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hitResult) {
+        if (!(level.getBlockEntity(pos) instanceof FertilizerBlockEntity be)) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        player.openMenu(be, pos);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

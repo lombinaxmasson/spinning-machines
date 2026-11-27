@@ -1,0 +1,8 @@
+newmtl dark_metal_block
+map_Kd #dark_metal_block
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top

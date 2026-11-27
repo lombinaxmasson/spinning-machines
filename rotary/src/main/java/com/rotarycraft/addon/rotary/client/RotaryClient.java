@@ -1,6 +1,7 @@
 package com.rotarycraft.addon.rotary.client;
 
 import com.rotarycraft.addon.rotary.fluid.RotaryFluids;
+import com.rotarycraft.addon.rotary.menu.RotaryMenus;
 import com.rotarycraft.addon.rotary.transmission.RotaryCvtBlockEntity.RatioValueBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
@@ -15,6 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -28,6 +30,7 @@ public final class RotaryClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, RotaryClient::scrollCvtRatio);
         modBus.addListener(RotaryClient::clientSetup);
         modBus.addListener(RotaryClient::registerClientExtensions);
+        modBus.addListener(RotaryClient::registerMenuScreens);
         modBus.addListener(RotaryGearboxRenderer::registerAdditionalModels);
         modBus.addListener(RotaryGearboxRenderer::modelBakingCompleted);
         modBus.addListener(RotaryGearboxRenderer::registerRenderers);
@@ -68,6 +71,10 @@ public final class RotaryClient {
         event.registerFluidType(tinted(0xFFD8E8A8), RotaryFluids.ETHANOL_TYPE);
         event.registerFluidType(tinted(0xFFD94A7A), RotaryFluids.JET_FUEL_TYPE);
         event.registerFluidType(tinted(0xFFBFE8FF), RotaryFluids.LIQUID_NITROGEN_TYPE);
+    }
+
+    private static void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(RotaryMenus.MACHINE.get(), RotaryMachineScreen::new);
     }
 
     private static IClientFluidTypeExtensions tinted(int tint) {

@@ -1,0 +1,17 @@
+newmtl andesite_funnel_frame
+map_Kd #andesite_funnel_frame
+
+newmtl copper_underside
+map_Kd #copper_underside
+
+newmtl dark_metal_block
+map_Kd #dark_metal_block
+
+newmtl gearbox
+map_Kd #gearbox
+
+newmtl industrial_iron_block
+map_Kd #industrial_iron_block
+
+newmtl industrial_iron_block_top
+map_Kd #industrial_iron_block_top
